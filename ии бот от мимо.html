@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiMo AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--o:#FF6900;--bg:#0a0a0f;--c1:#12121a;--c2:#1a1a25;--t1:#fff;--t2:#9999b0;--t3:#555570;--bd:#2a2a3a;--gr:linear-gradient(135deg,#FF6900,#FF4500);--gn:#00c896;--rd:#ff4444;--pu:#8264ff}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);height:100vh;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.1;animation:fl 25s infinite}
+.orb:nth-child(1){width:500px;height:500px;background:#FF6900;top:-150px;right:-100px}
+.orb:nth-child(2){width:400px;height:400px;background:#FF4500;bottom:-100px;left:-80px;animation-delay:-8s}
+.orb:nth-child(3){width:300px;height:300px;background:#FFB347;top:40%;left:40%;animation-delay:-15s}
+@keyframes fl{0%,100%{transform:translate(0)}33%{transform:translate(60px,-40px)}66%{transform:translate(-40px,30px)}}
+.app{display:flex;height:100vh;position:relative;z-index:1}
+.sb{width:260px;background:rgba(12,12,20,.96);backdrop-filter:blur(20px);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.sb.shut{transform:translateX(-260px);position:absolute;height:100%;z-index:50}
+.sb-hd{padding:16px;border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo-t h1{font-size:16px;font-weight:800;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-t span{font-size:9px;color:var(--t2)}
+.nc{width:100%;padding:10px;background:var(--gr);border:none;border-radius:9px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:.2s}
+.nc:hover{box-shadow:0 0 20px rgba(255,105,0,.3)}
+.sb-nv{flex:1;overflow-y:auto;padding:8px}
+.sb-nv::-webkit-scrollbar{width:3px}
+.sb-nv::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.nt{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);padding:4px 8px;margin:6px 0 2px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;cursor:pointer;transition:.15s;color:var(--t2);font-size:11px;font-weight:500;margin-bottom:1px}
+.ni:hover{background:var(--c2);color:var(--t1)}.ni.act{background:rgba(255,105,0,.12);color:var(--o)}
+.ni .ic{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;background:rgba(255,255,255,.04);flex-shrink:0}
+.ni.act .ic{background:rgba(255,105,0,.2)}
+.nf{flex:1;min-width:0}.nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nd{font-size:8px;color:var(--t3);margin-top:1px}
+.bg2{font-size:7px;padding:1px 4px;border-radius:3px;font-weight:700;margin-left:auto;flex-shrink:0}
+.bf{background:rgba(0,200,150,.15);color:var(--gn)}.bp{background:rgba(255,105,0,.2);color:var(--o)}.bm{background:rgba(130,100,255,.15);color:var(--pu)}.bk{background:rgba(100,200,255,.15);color:#64c8ff}.bt{background:rgba(255,105,0,.15);color:var(--o)}.bc{background:rgba(255,215,0,.15);color:#FFD700}
+.sb-bt{padding:8px;border-top:1px solid var(--bd)}
+.lbar{padding:6px 8px;background:rgba(255,255,255,.03);border-radius:7px;margin-bottom:6px}
+.lbar-t{font-size:9px;color:var(--t2);margin-bottom:4px;display:flex;justify-content:space-between}
+.lbar-tr{height:3px;background:var(--bd);border-radius:3px;overflow:hidden}
+.lbar-f{height:100%;border-radius:3px;transition:width .3s}.lbar-f.ok{background:var(--gn)}.lbar-f.wn{background:#FFB347}.lbar-f.fl{background:var(--rd)}
+.lbar-r{font-size:8px;color:var(--t3);margin-top:3px}
+.tier-badge{display:inline-block;font-size:8px;padding:1px 6px;border-radius:4px;font-weight:700;margin-left:4px}
+.tier-free{background:rgba(255,255,255,.08);color:var(--t2)}.tier-pro{background:rgba(0,150,255,.15);color:#0096ff}.tier-go{background:rgba(0,200,150,.15);color:var(--gn)}.tier-plus{background:rgba(130,100,255,.15);color:var(--pu)}.tier-og{background:rgba(255,215,0,.15);color:#FFD700}
+.sub-b{width:100%;padding:10px;background:linear-gradient(135deg,rgba(255,105,0,.12),rgba(255,69,0,.08));border:1px solid rgba(255,105,0,.2);border-radius:9px;cursor:pointer;text-align:center;margin-bottom:5px;transition:.15s}
+.sub-b:hover{transform:translateY(-1px)}.sub-b.dn{background:rgba(0,200,150,.06);border-color:rgba(0,200,150,.15)}
+.sub-b .se{font-size:18px;display:block;margin-bottom:3px}.sub-b .st{font-size:10px;font-weight:700;color:var(--o)}.sub-b.dn .st{color:var(--gn)}.sub-b .ss{font-size:8px;color:var(--t3)}
+.don-b{width:100%;padding:8px;background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:8px;cursor:pointer;text-align:center;transition:.15s}
+.don-b:hover{background:rgba(255,255,255,.05)}.don-b .dt{font-size:10px;font-weight:600;color:var(--t2)}
+.sys{display:flex;align-items:center;gap:4px;padding:5px 7px;background:rgba(0,200,150,.04);border:1px solid rgba(0,200,150,.1);border-radius:6px;margin-top:5px}
+.sys-d{width:4px;height:4px;background:var(--gn);border-radius:50%}.sys-t{font-size:8px;color:var(--gn)}
+.mn{flex:1;display:flex;flex-direction:column;min-width:0}
+.tp{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);background:rgba(10,10,15,.8);backdrop-filter:blur(20px);flex-shrink:0}
+.tp-l{display:flex;align-items:center;gap:8px}.tp-r{display:flex;align-items:center;gap:4px}
+.ib{width:32px;height:32px;border:1px solid var(--bd);border-radius:7px;background:transparent;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:.15s}
+.ib:hover{background:var(--c1);color:var(--t1)}
+.ib-cdx{padding:0 10px;width:auto;font-size:10px;font-weight:600;color:#FFD700;border-color:rgba(255,215,0,.25)}
+.ib-cdx:hover{background:rgba(255,215,0,.08)}.ib-cdx.active{background:rgba(255,215,0,.12);color:#FFD700;border-color:rgba(255,215,0,.4)}
+.msw{position:relative}
+.mst{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--c1);border:1px solid var(--bd);border-radius:9px;cursor:pointer;transition:.2s}
+.mst:hover{border-color:rgba(255,105,0,.3)}
+.mst .mti{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
+.mst .mtn{font-size:11px;font-weight:600}.mst .mtd{font-size:8px;color:var(--t3)}
+.mst .mta{color:var(--t3);font-size:10px;margin-left:3px;transition:.2s}.mst.open .mta{transform:rotate(180deg)}
+.mdd{position:absolute;top:calc(100% + 5px);left:0;width:320px;background:var(--c1);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:200;display:none;overflow:hidden;max-height:80vh}
+.mdd.show{display:block;animation:di .2s}
+@keyframes di{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.ddh{padding:10px 12px 6px;font-size:12px;font-weight:700}
+.ddl{max-height:500px;overflow-y:auto;padding:0 5px 5px}.ddl::-webkit-scrollbar{width:3px}.ddl::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.ddi{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer;transition:.15s;margin-bottom:1px}
+.ddi:hover{background:var(--c2)}.ddi.act{background:rgba(255,105,0,.1)}.ddi.lk{opacity:.35}
+.ddi .ddc{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
+.ddi .ddn{flex:1;min-width:0}.ddi .ddm{font-size:11px;font-weight:600}.ddi .ddp{font-size:8px;color:var(--t3)}
+.ddi .dlk{font-size:13px;margin-left:auto;cursor:help}.ddi .dck{color:var(--o);font-size:13px;margin-left:auto}
+.dvd{height:1px;background:var(--bd);margin:3px 8px}
+.dds{padding:6px 12px;text-align:center}
+.ddsb{width:100%;padding:8px;background:var(--gr);border:none;border-radius:8px;color:#fff;font-size:10px;font-weight:700;cursor:pointer}
+.dtn{padding:0 10px;height:32px;border:1px solid rgba(255,105,0,.2);border-radius:7px;background:transparent;color:var(--o);cursor:pointer;font-size:10px;font-weight:600;display:flex;align-items:center;gap:3px}
+.dtn:hover{background:rgba(255,105,0,.08)}
+.cp{flex:1;display:flex;flex-direction:column;overflow:hidden}.cp.hid{display:none}
+.ca{flex:1;overflow-y:auto;padding:16px}.ca::-webkit-scrollbar{width:5px}.ca::-webkit-scrollbar-thumb{background:var(--bd);border-radius:5px}
+.wc{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px}.wc.hid{display:none}
+.wi{width:72px;height:72px;background:var(--gr);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 0 35px rgba(255,105,0,.3);animation:pl 3s infinite}
+@keyframes pl{0%,100%{box-shadow:0 0 30px rgba(255,105,0,.3)}50%{box-shadow:0 0 55px rgba(255,105,0,.5)}}
+.wt{font-size:26px;font-weight:800;margin-bottom:6px;background:linear-gradient(135deg,#fff,#999);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ws{font-size:12px;color:var(--t2);max-width:400px;line-height:1.5;margin-bottom:24px}
+.pm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:520px;width:100%}
+.pmt{padding:12px;background:var(--c1);border:1px solid var(--bd);border-radius:11px;cursor:pointer;transition:.2s;text-align:left}
+.pmt:hover{border-color:var(--o);transform:translateY(-2px)}
+.pmt .pi{font-size:16px;margin-bottom:5px}.pmt .pt{font-size:10px;font-weight:600;margin-bottom:2px}.pmt .pd{font-size:8px;color:var(--t3)}
+.ms{max-width:700px;margin:0 auto}
+.mg{display:flex;gap:10px;margin-bottom:16px;animation:mi .3s}
+@keyframes mi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ma{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.mg.u .ma{background:linear-gradient(135deg,#4a4a6a,#3a3a5a);color:#aaa}
+.mg.b .ma{background:var(--gr);color:#fff;box-shadow:0 0 8px rgba(255,105,0,.2)}
+.mb{flex:1;min-width:0}.mn2{font-size:9px;font-weight:600;margin-bottom:2px;color:var(--t2)}.mg.b .mn2{color:var(--o)}
+.mx{font-size:12.5px;line-height:1.7}
+.mx code{background:rgba(255,255,255,.08);padding:1px 4px;border-radius:3px;font-size:11px;font-family:monospace}
+.mx pre{background:#0d0d15;border:1px solid var(--bd);border-radius:8px;margin:8px 0;overflow:hidden}
+.mx pre .pch{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--bd);font-size:9px;color:var(--t2)}
+.mx pre .pch button{background:none;border:none;color:var(--t3);cursor:pointer;font-size:9px}
+.mx pre .pch button:hover{color:var(--t1)}
+.mx pre code{display:block;padding:12px;overflow-x:auto;font-size:11px;line-height:1.5;font-family:monospace;background:none}
+.macts{display:flex;gap:4px;margin-top:5px}
+.mact{padding:2px 7px;background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:5px;color:var(--t3);font-size:8px;cursor:pointer}
+.mact:hover{background:rgba(255,255,255,.07);color:var(--t1)}
+.mmeta{font-size:8px;color:var(--t3);margin-top:2px;display:flex;gap:5px}
+.tp2{display:flex;gap:4px;padding:6px 0;align-items:center}
+.dot{width:6px;height:6px;background:var(--o);border-radius:50%;animation:tb 1.4s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-5px);opacity:1}}
+.ia{padding:8px 18px 14px;background:linear-gradient(180deg,transparent,rgba(10,10,15,.9) 30%);flex-shrink:0}
+.iw{max-width:700px;margin:0 auto}
+.ix{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:3px;display:flex;align-items:flex-end;gap:4px;transition:.2s}
+.ix:focus-within{border-color:var(--o);box-shadow:0 0 0 3px rgba(255,105,0,.08)}
+.ix textarea{flex:1;background:none;border:none;outline:none;color:var(--t1);font-size:12px;font-family:inherit;padding:8px;resize:none;min-height:18px;max-height:120px;line-height:1.5}
+.ix textarea::placeholder{color:var(--t3)}
+.sn{width:38px;height:38px;background:var(--gr);border:none;border-radius:9px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:.2s}
+.sn:hover{box-shadow:0 0 18px rgba(255,105,0,.3)}.sn.off{opacity:.2;cursor:default;box-shadow:none}
+.stop{width:38px;height:38px;background:var(--rd);border:none;border-radius:9px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:.2s}
+.stop:hover{box-shadow:0 0 18px rgba(255,68,68,.3)}
+.ih{text-align:center;margin-top:5px;font-size:8px;color:var(--t3)}
+.lw{text-align:center;padding:6px;background:rgba(255,105,0,.07);border:1px solid rgba(255,105,0,.12);border-radius:7px;margin-bottom:6px;font-size:10px;color:var(--o);display:none}
+.stopped-tag{font-size:9px;color:var(--rd);margin-top:3px;font-style:italic}
+.cdx-pg{flex:1;display:flex;flex-direction:column;overflow:hidden}.cdx-pg.hid{display:none}
+.cdx-top{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cdx-sel{display:flex;align-items:center;gap:5px}.cdx-sel label{font-size:10px;color:var(--t2)}
+.cdx-sel select{background:var(--c1);border:1px solid var(--bd);border-radius:6px;color:var(--t1);padding:5px 8px;font-size:10px;outline:none;font-family:inherit}
+.cdx-sel select:focus{border-color:var(--o)}
+.cdx-desc{flex:1;min-width:180px}.cdx-desc input{width:100%;background:var(--c1);border:1px solid var(--bd);border-radius:6px;color:var(--t1);padding:6px 10px;font-size:11px;outline:none;font-family:inherit}
+.cdx-desc input:focus{border-color:var(--o)}.cdx-desc input::placeholder{color:var(--t3)}
+.cdx-gen{padding:6px 16px;background:var(--gr);border:none;border-radius:6px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.cdx-gen:hover{box-shadow:0 0 15px rgba(255,105,0,.3)}.cdx-gen:disabled{opacity:.3;cursor:default;box-shadow:none}
+.cdx-out{flex:1;overflow-y:auto;padding:16px}.cdx-out::-webkit-scrollbar{width:5px}.cdx-out::-webkit-scrollbar-thumb{background:var(--bd);border-radius:5px}
+.cdx-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px}
+.cdx-welcome h2{font-size:24px;font-weight:800;color:#FFD700;margin-bottom:8px}
+.cdx-welcome p{font-size:12px;color:var(--t2);max-width:500px;line-height:1.5;margin-bottom:20px}
+.cdx-templates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:700px;width:100%}
+.cdx-tpl{padding:12px;background:var(--c1);border:1px solid var(--bd);border-radius:10px;cursor:pointer;text-align:left;transition:.2s}
+.cdx-tpl:hover{border-color:#FFD700;transform:translateY(-2px)}
+.cdx-tpl .ti{font-size:14px;margin-bottom:4px}.cdx-tpl .tt{font-size:10px;font-weight:600;color:#FFD700}.cdx-tpl .td{font-size:8px;color:var(--t3);margin-top:1px}
+.cdx-result{max-width:700px;margin:0 auto}
+.cdx-result .cx-header{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.cdx-result .cx-title{font-size:16px;font-weight:700;color:#FFD700;margin-bottom:4px}
+.cdx-result .cx-info{font-size:10px;color:var(--t3)}
+.cdx-result .cx-files{margin-bottom:16px}
+.cdx-result .cx-file{margin-bottom:12px}
+.cdx-result .cx-fname{font-size:11px;font-weight:600;color:var(--o);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.cdx-result .cx-fname .ext{font-size:8px;padding:1px 4px;background:rgba(255,105,0,.15);border-radius:3px;color:var(--o)}
+.cdx-result pre{background:#0d0d15;border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin:0}
+.cdx-result pre .pch{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--bd);font-size:9px;color:var(--t2)}
+.cdx-result pre .pch button{background:none;border:none;color:var(--t3);cursor:pointer;font-size:9px}
+.cdx-result pre .pch button:hover{color:var(--t1)}
+.cdx-result pre code{display:block;padding:12px;overflow-x:auto;font-size:11px;line-height:1.5;font-family:monospace;background:none}
+.cdx-result .cx-setup{background:rgba(255,215,0,.04);border:1px solid rgba(255,215,0,.12);border-radius:10px;padding:14px;margin-top:16px}
+.cdx-result .cx-setup h4{font-size:12px;color:#FFD700;margin-bottom:8px}
+.cdx-result .cx-setup p{font-size:11px;color:var(--t2);line-height:1.6}
+.mp{flex:1;overflow-y:auto;padding:20px;display:none}.mp.show{display:block}.mp::-webkit-scrollbar{width:5px}.mp::-webkit-scrollbar-thumb{background:var(--bd);border-radius:5px}
+.mph{text-align:center;margin-bottom:24px}.mph h2{font-size:24px;font-weight:800;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.mph p{color:var(--t2);font-size:12px;margin-top:4px}
+.mps{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;padding:10px;background:rgba(255,105,0,.04);border-radius:10px;border:1px solid rgba(255,105,0,.08);max-width:400px;margin-left:auto;margin-right:auto}
+.mpsi{text-align:center}.mpsv{font-size:17px;font-weight:800;color:var(--o)}.mpsl{font-size:7px;color:var(--t3)}
+.mg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.mc{background:var(--c1);border:1px solid var(--bd);border-radius:13px;padding:18px;transition:.2s;cursor:pointer;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gr);opacity:0;transition:.2s}
+.mc:hover{border-color:rgba(255,105,0,.3);transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,0,0,.3)}.mc:hover::before{opacity:1}
+.mc.lk{opacity:.5}.mc.lk::after{content:'🔒';position:absolute;top:8px;right:8px;font-size:12px}
+.mch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mci{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff}
+.mct{font-size:14px;font-weight:700}.mcb{display:flex;gap:3px;margin-top:2px;flex-wrap:wrap}
+.mcb2{font-size:7px;padding:1px 5px;border-radius:3px;font-weight:600}
+.mcd{font-size:10px;color:var(--t2);line-height:1.5;margin-bottom:10px}
+.mcs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.mcs2{padding:2px 6px;background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:5px;font-size:8px;color:var(--t3)}.mcs2 b{color:var(--t2)}
+.mcf{display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid var(--bd)}
+.mcs3{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--gn)}.mcsd{width:4px;height:4px;background:var(--gn);border-radius:50%}
+.mca{padding:5px 10px;background:rgba(255,105,0,.1);border:1px solid rgba(255,105,0,.2);border-radius:7px;color:var(--o);font-size:9px;font-weight:600;cursor:pointer}.mca:hover{background:rgba(255,105,0,.18)}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:1000;align-items:center;justify-content:center}.ov.show{display:flex}
+.md{background:var(--c1);border:1px solid var(--bd);border-radius:16px;padding:28px;width:92%;max-width:520px;text-align:center;position:relative;overflow:hidden;animation:mi2 .3s;max-height:90vh;overflow-y:auto}
+.md::-webkit-scrollbar{width:3px}.md::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.md::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gr)}
+@keyframes mi2{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.mx2{position:absolute;top:10px;right:10px;width:28px;height:28px;border:none;background:rgba(255,255,255,.03);border-radius:6px;color:var(--t3);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1}.mx2:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.mi3{font-size:42px;display:block;margin-bottom:10px}.mt2{font-size:19px;font-weight:800;margin-bottom:4px}.ms2{color:var(--t2);font-size:11px;margin-bottom:16px;line-height:1.5}
+.tiers{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px;text-align:left}
+.tier{background:var(--c2);border:2px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;transition:.2s;position:relative}
+.tier:hover{border-color:rgba(255,105,0,.3)}.tier.sel{border-color:var(--o);background:rgba(255,105,0,.06)}
+.tier.cur{border-color:var(--gn);background:rgba(0,200,150,.04)}.tier.cur::after{content:'✓ Текущий';position:absolute;top:8px;right:10px;font-size:8px;font-weight:700;color:var(--gn)}
+.tier .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tier .tn{font-size:14px;font-weight:700}.tier .tpx{font-size:16px;font-weight:800;color:var(--o)}
+.tier .tf{font-size:10px;color:var(--t2);line-height:1.6}.tier .tf li{margin-bottom:2px;list-style:none}.tier .tf li::before{content:'✓ ';color:var(--gn)}
+.sbb{width:100%;padding:12px;background:var(--gr);border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 0 15px rgba(255,105,0,.2)}.sbb:hover{box-shadow:0 0 25px rgba(255,105,0,.35)}.sbb:disabled{opacity:.4;cursor:default}
+.dn{margin-top:8px;font-size:8px;color:var(--t3)}
+.da{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.dam{padding:10px 5px;background:rgba(255,255,255,.02);border:2px solid var(--bd);border-radius:10px;cursor:pointer;text-align:center;transition:.15s}
+.dam:hover{border-color:rgba(255,105,0,.4)}.dam.sel{border-color:var(--o);background:rgba(255,105,0,.08)}
+.dam .dae{font-size:18px;display:block;margin-bottom:2px}.dam .dap{font-size:14px;font-weight:800;color:var(--o)}.dam .dal{font-size:8px;color:var(--t3)}
+.db{width:100%;padding:12px;background:var(--gr);border:none;border-radius:10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}.db:hover{box-shadow:0 0 18px rgba(255,105,0,.3)}.db:disabled{opacity:.4;cursor:default}
+.si{font-size:55px;display:block;margin-bottom:12px;animation:sb2 .5s}
+@keyframes sb2{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.st2{font-size:19px;font-weight:800;color:var(--gn);margin-bottom:4px}
+.sm{color:var(--t2);font-size:11px;margin-bottom:14px;line-height:1.5}
+.ss2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.ss3{background:rgba(255,255,255,.02);border-radius:8px;padding:8px 4px}
+.ssv{font-size:15px;font-weight:800;color:var(--o)}.ssl{font-size:7px;color:var(--t3)}
+.ob{width:100%;padding:10px;background:var(--gr);border:none;border-radius:9px;color:#fff;font-size:11px;font-weight:600;cursor:pointer}.ob:hover{box-shadow:0 0 15px rgba(255,105,0,.3)}
+.cfb{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.cf{position:absolute;border-radius:2px;animation:cfl 3s forwards}
+@keyframes cfl{0%{transform:translateY(-80px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(max-width:768px){.sb{position:absolute;height:100%;z-index:50}.sb.shut{transform:translateX(-260px)}.pm,.cdx-templates{grid-template-columns:1fr}.mg2{grid-template-columns:1fr}.da{grid-template-columns:repeat(2,1fr)}.mdd{width:calc(100vw - 12px);left:-30px}.cdx-top{flex-direction:column}.cdx-sel,.cdx-desc{width:100%}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="app">
+<aside class="sb" id="sb">
+<div class="sb-hd">
+<div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#FF6900"/><stop offset="100%" stop-color="#FF4500"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><text x="20" y="27" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-weight="900" font-size="18">M</text><path d="M30 8L33 14L27 14Z" fill="#FFD700" opacity=".9"/></svg><div class="logo-t"><h1>MiMo AI</h1><span>by Xiaomi MiMo Team</span></div></div>
+<button class="nc" onclick="newChat()">✨ Новый чат</button>
+</div>
+<nav class="sb-nv">
+<div class="nt">Навигация</div>
+<div class="ni act" data-pg="chat" onclick="goPg('chat')"><div class="ic">💬</div><div class="nf"><div class="nn">Чат</div><div class="nd">Общение</div></div></div>
+<div class="ni" data-pg="codex" onclick="goPg('codex')"><div class="ic">⚡</div><div class="nf"><div class="nn">Codex</div><div class="nd">Генератор кода</div></div><span class="bg2 bc">OG</span></div>
+<div class="ni" data-pg="models" onclick="goPg('models')"><div class="ic">🧠</div><div class="nf"><div class="nn">Модели</div><div class="nd">Все версии</div></div></div>
+<div class="nt" id="sbTierLabel">Модели <span class="tier-badge tier-free" id="sbTierBadge">FREE</span></div>
+<div class="ni" data-md="mimo-v2-lite" onclick="pickMd('mimo-v2-lite')"><div class="ic">🪶</div><div class="nf"><div class="nn">MiMo-v2-lite</div><div class="nd">8B • Быстрая</div></div><span class="bg2 bf">FREE</span></div>
+<div class="ni" data-md="mimo-v2-flash" onclick="pickMd('mimo-v2-flash')"><div class="ic">⚡</div><div class="nf"><div class="nn">MiMo-v2-flash</div><div class="nd">4B • Ultra-fast</div></div><span class="bg2 bk">FAST</span></div>
+<div class="ni" data-md="mimo-7b" onclick="pickMd('mimo-7b')"><div class="ic">📐</div><div class="nf"><div class="nn">MiMo 7B</div><div class="nd">Open-source</div></div><span class="bg2 bf">FREE</span></div>
+<div class="ni" data-md="mimo-v2" onclick="pickMd('mimo-v2')"><div class="ic">⚡</div><div class="nf"><div class="nn">MiMo-v2</div><div class="nd">200B MoE</div></div><span class="bg2 bm">Go</span></div>
+<div class="ni" data-md="mimo-v2-pro" onclick="pickMd('mimo-v2-pro')"><div class="ic">🔥</div><div class="nf"><div class="nn">MiMo-v2-pro</div><div class="nd">1T • 1M</div></div><span class="bg2 bp">Plus</span></div>
+<div class="ni" data-md="mimo-v2-r1" onclick="pickMd('mimo-v2-r1')"><div class="ic">🧩</div><div class="nf"><div class="nn">MiMo-v2-R1</div><div class="nd">256B Reasoning</div></div><span class="bg2 bt">Plus</span></div>
+<div class="ni" data-md="mimo-vl" onclick="pickMd('mimo-vl')"><div class="ic">👁</div><div class="nf"><div class="nn">MiMo-VL</div><div class="nd">Vision-Language</div></div><span class="bg2 bp">Plus</span></div>
+</nav>
+<div class="sb-bt">
+<div class="lbar"><div class="lbar-t"><span id="lt">0/15</span><span id="lp">0%</span></div><div class="lbar-tr"><div class="lbar-f ok" id="lf" style="width:0%"></div></div><div class="lbar-r" id="lr"></div></div>
+<div class="sub-b" id="sbBtn" onclick="openSub()"><div class="se">⭐</div><div class="st" id="stxt">Подписка</div><div class="ss" id="sdesc">Больше возможностей</div></div>
+<div class="don-b" onclick="openDon()"><div style="font-size:16px">☕</div><div class="dt">Поддержать</div></div>
+<div class="sys"><div class="sys-d"></div><div class="sys-t">Онлайн</div></div>
+</div>
+</aside>
+<main class="mn">
+<div class="tp"><div class="tp-l"><button class="ib" onclick="document.getElementById('sb').classList.toggle('shut')">☰</button><div class="msw"><div class="mst" id="mst" onclick="togDD()"><div class="mti" id="mti" style="background:var(--gr)">M</div><div><div class="mtn" id="mtn">MiMo-v2-lite</div><div class="mtd" id="mtd">8B • FREE</div></div><div class="mta">▼</div></div><div class="mdd" id="mdd"><div class="ddh">Выберите модель</div><div class="ddl" id="ddl"></div></div></div></div><div class="tp-r"><button class="ib ib-cdx" id="codexBtn" onclick="goPg('codex')">⚡ Codex</button><button class="dtn" onclick="openDon()">☕</button><button class="ib" onclick="expChat()">📥</button><button class="ib" onclick="clrChat()">🗑️</button></div></div>
+<div class="cp" id="cp">
+<div class="ca" id="ca"><div class="wc" id="wc"><div class="wi"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#FF6900"/><stop offset="100%" stop-color="#FF4500"/></linearGradient></defs><text x="20" y="27" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-weight="900" font-size="20">M</text><path d="M30 8L33 14L27 14Z" fill="#FFD700" opacity=".9"/></svg></div><h2 class="wt">Привет! Я MiMo</h2><p class="ws">AI от Xiaomi. Помогу с кодом, играми, приложениями.</p><div class="pm"><div class="pmt" onclick="qMsg('Сделай игру змейка на HTML')"><div class="pi">🎮</div><div class="pt">Сделай игру</div><div class="pd">Змейка, пинг-понг, птичка</div></div><div class="pmt" onclick="qMsg('Напиши функцию на Python для сортировки')"><div class="pi">🐍</div><div class="pt">Python</div><div class="pd">Алгоритмы, парсинг</div></div><div class="pmt" onclick="qMsg('Напиши HTML кнопку с анимацией')"><div class="pi">🌐</div><div class="pt">HTML/CSS</div><div class="pd">Кнопки, формы, стили</div></div><div class="pmt" onclick="qMsg('Объясни разницу MoE и Dense')"><div class="pi">📖</div><div class="pt">Концепции</div><div class="pd">Простые объяснения</div></div></div></div>
+<div class="ms" id="msgs" style="display:none"></div>
+</div>
+<div class="ia"><div class="iw"><div class="lw" id="lw"></div><div class="ix"><textarea id="inp" placeholder="Напишите сообщение..." rows="1" onkeydown="onK(event)" oninput="onI()"></textarea><button class="sn off" id="snBtn" onclick="snd()">➤</button></div><div class="ih">Enter — отправить • Shift+Enter — новая строка</div></div></div>
+</div>
+<div class="cdx-pg hid" id="cdxPg">
+<div class="cdx-top">
+<div class="cdx-sel"><label>Модель:</label><select id="cdxModel"><option value="codex-pro">Pro Codex (1000+ строк)</option><option value="codex-basic">Codex (500+ строк)</option><option value="codex-game">Game Codex (игры)</option><option value="codex-web">Web Codex (веб-прил.)</option><option value="codex-api">API Codex (бэкенд)</option></select></div>
+<div class="cdx-sel"><label>Язык:</label><select id="cdxLang"><option value="html">HTML/CSS/JS</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option></select></div>
+<div class="cdx-desc"><input id="cdxDesc" placeholder="Опишите что сгенерировать... (например: игра змейка)" onkeydown="if(event.key==='Enter')genCdx()"></div>
+<button class="cdx-gen" id="cdxGenBtn" onclick="genCdx()">⚡ Сгенерировать</button>
+</div>
+<div class="cdx-out" id="cdxOut"><div class="cdx-welcome" id="cdxWelcome"><h2>⚡ Codex</h2><p>Мощный генератор кода. Опишите приложение и получите полный рабочий код.</p><div class="cdx-templates" id="cdxTpls"></div></div></div>
+</div>
+<div class="mp" id="mpg"><div class="mph"><h2>🧠 Все модели MiMo</h2><p>От Xiaomi MiMo Team</p><div class="mps"><div class="mpsi"><div class="mpsv" id="mpD">₽0</div><div class="mpsl">Собрано</div></div><div class="mpsi"><div class="mpsv" id="mpR">0</div><div class="mpsl">Донатеров</div></div><div class="mpsi"><div class="mpsv">14</div><div class="mpsl">Моделей</div></div></div></div><div class="mg2" id="mgrid"></div></div>
+</main></div>
+<div class="ov" id="sov"><div class="md"><button class="mx2" onclick="closeSub()">✕</button><div id="sf"><span class="mi3">⭐</span><h2 class="mt2">Подписка MiMo</h2><p class="ms2">Выберите тариф</p><div class="tiers" id="tiers"></div><button class="sbb" id="subBtn" onclick="buySub()">Оформить</button><div class="dn">🔒 Симуляция — деньги не списываются</div></div><div id="sok" style="display:none"><span class="si">🎉</span><h3 class="st2" id="sokTitle">Подписка активна!</h3><p class="sm" id="sokMsg"></p><div class="ss2" id="sokStats"></div><button class="ob" onclick="closeSub()">Начать!</button></div></div></div>
+<div class="ov" id="dov"><div class="md"><button class="mx2" onclick="closeDon()">✕</button><div id="df"><span class="mi3">🧡</span><h2 class="mt2">Поддержать MiMo</h2><p class="ms2">Ваш вклад помогает!</p><div class="da"><div class="dam" onclick="pickAm(100,this)"><span class="dae">☕</span><div class="dap">₽100</div><div class="dal">Кофе</div></div><div class="dam sel" onclick="pickAm(500,this)"><span class="dae">🍕</span><div class="dap">₽500</div><div class="dal">Пицца</div></div><div class="dam" onclick="pickAm(1000,this)"><span class="dae">🚀</span><div class="dap">₽1K</div><div class="dal">Буст</div></div><div class="dam" onclick="pickAm(2500,this)"><span class="dae">💎</span><div class="dap">₽2.5K</div><div class="dal">Алмаз</div></div><div class="dam" onclick="pickAm(5000,this)"><span class="dae">🏆</span><div class="dap">₽5K</div><div class="dal">Чемпион</div></div><div class="dam" onclick="pickAm(10000,this)"><span class="dae">🌟</span><div class="dap">₽10K</div><div class="dal">Звезда</div></div></div><button class="db" id="dBtn" onclick="buyDon()">Задонатить ₽500</button><div class="dn">🔒 Симуляция</div></div><div id="dok" style="display:none"><span class="si">🎉</span><h3 class="st2">Спасибо!</h3><p class="sm" id="dMsg"></p><div class="ss2"><div class="ss3"><div class="ssv" id="dA">₽500</div><div class="ssl">Сумма</div></div><div class="ss3"><div class="ssv" id="dR">#1</div><div class="ssl">Рейтинг</div></div><div class="ss3"><div class="ssv" id="dT">₽0</div><div class="ssl">Всего</div></div></div><button class="ob" onclick="closeDon()">Отлично!</button></div></div></div>
+<div class="cfb" id="cfb"></div>
+<script>
+// ═══════════ DATA ═══════════
+const TIERS={free:{n:'Free',price:0,lim:15,stop:false,codex:false},pro:{n:'Pro',price:325,lim:25,stop:false,codex:false},go:{n:'Go',price:500,lim:30,stop:true,codex:false},plus:{n:'Plus',price:1000,lim:38,stop:true,codex:false},og:{n:'OG',price:2675,lim:999999,stop:true,codex:true}};
+const TO=['free','pro','go','plus','og'];
+const TLAB={free:'FREE',pro:'PRO',go:'GO',plus:'PLUS',og:'OG'};
+const TBAD={free:'tier-free',pro:'tier-pro',go:'tier-go',plus:'tier-plus',og:'tier-og'};
+const MD={
+'mimo-v2-lite':{n:'MiMo-v2-lite',d:'8B MoE • 32K',sd:'8B • FREE',t:'free',c:'background:linear-gradient(135deg,#FFB347,#FF6900)'},
+'mimo-v2-flash':{n:'MiMo-v2-flash',d:'4B • 200 tok/s',sd:'4B • Ultra-fast',t:'free',c:'background:linear-gradient(135deg,#FF8C00,#FFA500)'},
+'mimo-7b':{n:'MiMo 7B',d:'7B Open-source',sd:'7B • Open-source',t:'free',c:'background:linear-gradient(135deg,#FF8C00,#FFA500)'},
+'mimo-v2':{n:'MiMo-v2',d:'200B MoE • 128K',sd:'200B MoE',t:'go',c:'background:linear-gradient(135deg,#FF4500,#FF6347)'},
+'mimo-v2-pro':{n:'MiMo-v2-pro',d:'1T • 1M контекст',sd:'1T • 1M',t:'plus',c:''},
+'mimo-v2-r1':{n:'MiMo-v2-R1',d:'256B MoE Reasoning',sd:'256B • Reasoning',t:'plus',c:'background:linear-gradient(135deg,#E55D00,#FC6A03)'},
+'mimo-vl':{n:'MiMo-VL',d:'72B Vision-Language',sd:'72B • Vision',t:'plus',c:'background:linear-gradient(135deg,#FFB347,#FF6900)'},
+'codex-pro':{n:'Codex Pro',d:'1000+ строк',sd:'1000+ строк',t:'og',c:'background:linear-gradient(135deg,#FFD700,#FFA500)'},
+'codex-basic':{n:'Codex',d:'500+ строк',sd:'500+ строк',t:'og',c:'background:linear-gradient(135deg,#FFD700,#FF8C00)'},
+'codex-game':{n:'Game Codex',d:'Игры',sd:'Игры',t:'og',c:'background:linear-gradient(135deg,#00c896,#0096ff)'},
+'codex-web':{n:'Web Codex',d:'Веб-приложения',sd:'Веб-приложения',t:'og',c:'background:linear-gradient(135deg,#8264ff,#64c8ff)'},
+'codex-api':{n:'API Codex',d:'Бэкенд API',sd:'Бэкенд API',t:'og',c:'background:linear-gradient(135deg,#ff4444,#FF6900)'}
+};
+
+// ═══════════ CHAT CODES ═══════════
+const CODES={
+html_btn:{t:'HTML/CSS — Кнопка с анимацией',l:'html',e:'Кнопка с hover, бликом и ripple:',c:'<!DOCTYPE html><html><head><meta charset="UTF-8"><style>\n.btn{display:inline-block;padding:14px 32px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:12px;cursor:pointer;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s}\n.btn::before{content:\'\';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .5s}\n.btn:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(255,105,0,.4)}\n.btn:hover::before{left:100%}\n.btn:active{transform:translateY(-1px)}\n</style></head><body style="display:flex;justify-content:center;align-items:center;height:100vh;background:#1a1a2e">\n<button class="btn">Нажми меня! 🚀</button>\n</body></html>'},
+html_form:{t:'HTML/CSS — Форма входа',l:'html',e:'Glassmorphism форма:',c:'<!DOCTYPE html><html><head><meta charset="UTF-8"><style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{font-family:sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);display:flex;justify-content:center;align-items:center;height:100vh}\n.card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:40px;width:380px}\n.card h2{color:#fff;text-align:center;margin-bottom:24px}\n.g{margin-bottom:18px}.g label{display:block;color:#aaa;font-size:13px;margin-bottom:6px}\n.g input{width:100%;padding:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#fff;font-size:14px;outline:none;transition:.3s}\n.g input:focus{border-color:#FF6900;box-shadow:0 0 0 3px rgba(255,105,0,.2)}\n.btn{width:100%;padding:14px;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:15px}\n</style></head><body><div class="card"><h2>👋 Вход</h2><div class="g"><label>Email</label><input placeholder="your@email.com"></div><div class="g"><label>Пароль</label><input type="password" placeholder="••••••••"></div><button class="btn">Войти</button></div></body></html>'},
+css_flex:{t:'CSS — Flexbox гайд',l:'css',e:'Паттерны Flexbox:',c:'/* КОНТЕЙНЕР */\n.flex { display:flex; flex-direction:row; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap; }\n.item { flex:1; }\n/* ЦЕНТРИРОВАНИЕ */\n.center { display:flex; justify-content:center; align-items:center; height:100vh; }\n/* NAVBAR */\n.nav { display:flex; justify-content:space-between; align-items:center; padding:16px 32px; }\n/* КАРТОЧКИ */\n.cards { display:flex; gap:16px; }\n.cards > * { flex:1; }\n/* SIDEBAR */\n.layout { display:flex; min-height:100vh; }\n.sidebar { width:250px; flex-shrink:0; }\n.content { flex:1; }\n/* STICKY FOOTER */\n.page { display:flex; flex-direction:column; min-height:100vh; }\n.page .content { flex:1; }'},
+css_grid:{t:'CSS — Grid',l:'css',e:'Адаптивная сетка:',c:'/* СЕТКА */\n.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }\n/* АДАПТИВ */\n.auto { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }\n/* LAYOUT */\n.layout { display:grid; grid-template-areas:"hd hd hd" "sb ct as" "ft ft ft"; grid-template-columns:250px 1fr 200px; grid-template-rows:60px 1fr 50px; min-height:100vh; }\n.hd{grid-area:hd}.sb{grid-area:sb}.ct{grid-area:ct}.as{grid-area:as}.ft{grid-area:ft}'},
+css_anim:{t:'CSS — Анимации',l:'css',e:'Transition и keyframes:',c:'/* TRANSITION */\n.btn { transition:all .3s cubic-bezier(.4,0,.2,1); }\n.btn:hover { transform:translateY(-3px); box-shadow:0 8px 25px rgba(255,105,0,.4); }\n/* KEYFRAMES */\n@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }\n@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }\n@keyframes spin { to{transform:rotate(360deg)} }\n@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }\n.pulse { animation:pulse 2s infinite; }\n.modal { animation:slideUp .4s; }\n.loader { width:30px;height:30px;border:3px solid #333;border-top-color:#FF6900;border-radius:50%;animation:spin .8s infinite; }\n.skeleton { background:linear-gradient(90deg,#1a1a2e 25%,#2a2a3e 50%,#1a1a2e 75%);background-size:200% 100%;animation:shimmer 1.5s infinite; }'},
+py_sort:{t:'Python — Сортировка',l:'python',e:'4 метода:',c:'# 1. Встроенная\nnums = [64, 34, 25, 12, 22, 11, 90]\nnums.sort()  # O(n log n)\nprint(nums)\n# 2. sorted()\nprint(sorted(nums, reverse=True))\n# 3. Quick Sort\ndef quick_sort(arr):\n    if len(arr) <= 1: return arr\n    p = arr[len(arr) // 2]\n    return quick_sort([x for x in arr if x < p]) + [x for x in arr if x == p] + quick_sort([x for x in arr if x > p])\nprint(quick_sort([3, 6, 8, 10, 1, 2]))\n# 4. Merge Sort\ndef merge_sort(arr):\n    if len(arr) <= 1: return arr\n    m = len(arr) // 2\n    l, r = merge_sort(arr[:m]), merge_sort(arr[m:])\n    res = []\n    i = j = 0\n    while i < len(l) and j < len(r):\n        if l[i] <= r[j]: res.append(l[i]); i += 1\n        else: res.append(r[j]); j += 1\n    return res + l[i:] + r[j:]'},
+py_json:{t:'Python — JSON',l:'python',e:'Парсинг и поиск:',c:'import json\ndata = \'{"name":"MiMo","v":2.0}\'\nparsed = json.loads(data)\nprint(parsed["name"])\ndef find_key(data, key):\n    if isinstance(data, dict):\n        for k, v in data.items():\n            if k == key: return v\n            r = find_key(v, key)\n            if r is not None: return r\n    elif isinstance(data, list):\n        for item in data:\n            r = find_key(item, key)\n            if r is not None: return r\n    return None\napi = {"user":{"name":"Иван","profile":{"city":"Москва"}}}\nprint(find_key(api, "city"))'},
+py_requests:{t:'Python — HTTP',l:'python',e:'GET, POST, ошибки:',c:'import requests\nr = requests.get("https://jsonplaceholder.typicode.com/posts/1")\nprint(r.status_code, r.json())\nr = requests.post("/api/posts", json={"title":"Заголовок","body":"Текст"})\ntry:\n    r = requests.get("https://api.example.com", timeout=5)\n    r.raise_for_status()\nexcept requests.exceptions.Timeout:\n    print("Таймаут")\ns = requests.Session()\ns.headers.update({"Authorization":"Bearer TOKEN"})\nr1 = s.get("/api/users")\ns.close()'},
+py_class:{t:'Python — ООП',l:'python',e:'Классы и наследование:',c:'class User:\n    total = 0\n    def __init__(self, name, email):\n        self.name, self.email = name, email\n        self.active = True\n        User.total += 1\n    def greet(self): return f"Привет, я {self.name}!"\n    def __repr__(self):\n        return f"User({self.name}, {"active" if self.active else "inactive"})"\nclass Admin(User):\n    def __init__(self, name, email, role="mod"):\n        super().__init__(name, email)\n        self.role = role\n    def ban(self, user):\n        user.active = False\n        print(f"{self.name} забанил {user.name}")\nu = User("Иван", "ivan@ex.com")\na = Admin("Админ", "admin@ex.com", "super")\na.ban(u)\nprint(u)'},
+js_fetch:{t:'JavaScript — Fetch',l:'javascript',e:'GET, POST, Promise.all:',c:'async function getUsers() {\n  const r = await fetch("https://jsonplaceholder.typicode.com/users");\n  if (!r.ok) throw new Error(`HTTP ${r.status}`);\n  return r.json();\n}\nasync function createPost(title, body) {\n  const r = await fetch("/api/posts", {\n    method: "POST",\n    headers: {"Content-Type":"application/json"},\n    body: JSON.stringify({title, body, userId:1})\n  });\n  return r.json();\n}\nasync function getAll() {\n  const [users, posts] = await Promise.all([\n    fetch("/api/users").then(r=>r.json()),\n    fetch("/api/posts").then(r=>r.json())\n  ]);\n}\ngetUsers();'},
+js_dom:{t:'JavaScript — DOM',l:'javascript',e:'Элементы и события:',c:'const el = document.getElementById("app");\nconst all = document.querySelectorAll(".item");\nfunction createCard(title, text) {\n  const card = document.createElement("div");\n  card.className = "card";\n  card.innerHTML = `<h3>${title}</h3><p>${text}</p><button class="del">Удалить</button>`;\n  card.querySelector(".del").onclick = () => { card.style.opacity="0"; setTimeout(()=>card.remove(),300); };\n  return card;\n}\ndocument.getElementById("list").addEventListener("click", (e) => {\n  const item = e.target.closest(".item");\n  if (!item) return;\n  if (e.target.classList.contains("del")) item.remove();\n});\nconst io = new IntersectionObserver((entries) => {\n  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } });\n}, { threshold: 0.1 });\ndocument.querySelectorAll(".lazy").forEach(el => io.observe(el));'},
+react_ts:{t:'React + TypeScript',l:'tsx',e:'Типизированный компонент:',c:'import React, { useState } from "react";\ninterface ButtonProps {\n  variant?: "primary"|"secondary"|"danger";\n  size?: "sm"|"md"|"lg";\n  loading?: boolean; disabled?: boolean;\n  children: React.ReactNode;\n  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;\n}\nconst Button: React.FC<ButtonProps> = ({\n  variant="primary", size="md", loading=false, disabled=false, children, onClick\n}) => {\n  const vars: Record<string, React.CSSProperties> = {\n    primary: { background:"#FF6900", color:"#fff" },\n    secondary: { background:"#2a2a3a", color:"#ccc" },\n    danger: { background:"#ff4444", color:"#fff" },\n  };\n  const sizes: Record<string, React.CSSProperties> = {\n    sm: { padding:"6px 12px", fontSize:12 },\n    md: { padding:"10px 20px", fontSize:14 },\n    lg: { padding:"14px 28px", fontSize:16 },\n  };\n  return (\n    <button style={{border:"none",borderRadius:8,fontWeight:600,cursor:disabled||loading?"not-allowed":"pointer",opacity:disabled?.5:1,transition:"all .2s",display:"inline-flex",alignItems:"center",gap:8,...vars[variant],...sizes[size]}}\n      disabled={disabled||loading} onClick={onClick}>\n      {loading && <span>⏳</span>}{children}\n    </button>\n  );\n};'},
+ts_types:{t:'TypeScript — Типы',l:'typescript',e:'Generics, utility, union:',c:'type UserID = string | number;\ninterface User { id: UserID; name: string; email: string; age?: number; }\nfunction getFirst<T>(arr: T[]): T | undefined { return arr[0]; }\ninterface ApiResponse<T> { data: T; status: number; }\ntype PartialUser = Partial<User>;\ntype UserPreview = Pick<User, "id" | "name">;\ntype Shape = { kind: "circle"; r: number } | { kind: "rect"; w: number; h: number };\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case "circle": return Math.PI * s.r ** 2;\n    case "rect": return s.w * s.h;\n  }\n}'},
+rust_basic:{t:'Rust — Основы',l:'rust',e:'Ownership, enum, match:',c:'fn main() {\n    let x = 5;\n    let mut y = 10;\n    y += 1;\n    let s1 = String::from("hello");\n    let s2 = s1; // s1 перемещена\n    let s3 = s2.clone();\n    let len = calc_len(&s2);\n    println!("Длина: {}", len);\n    let msg = Msg::Text(String::from("Привет"));\n    match msg {\n        Msg::Text(t) => println!("{}", t),\n        Msg::Num(n) => println!("{}", n),\n        Msg::Quit => println!("Выход"),\n    }\n    let val: Option<i32> = Some(42);\n    println!("{}", val.unwrap_or(0));\n}\nfn calc_len(s: &String) -> usize { s.len() }\nenum Msg { Text(String), Num(i32), Quit }'},
+sql_basic:{t:'SQL — Запросы',l:'sql',e:'CREATE, SELECT, JOIN:',c:'CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(255) UNIQUE, age INTEGER);\nINSERT INTO users (name, email, age) VALUES ("Иван","ivan@ex.com",25), ("Мария","maria@ex.com",30);\nSELECT * FROM users WHERE age > 23;\nSELECT COUNT(*) AS total, AVG(age) AS avg_age FROM users;\nSELECT u.name, p.title FROM users u INNER JOIN posts p ON u.id = p.user_id;\nUPDATE users SET age = 26 WHERE name = "Иван";\nDELETE FROM users WHERE id = 3;'},
+go_basic:{t:'Go — Основы',l:'go',e:'Struct, goroutines:',c:'package main\nimport "fmt"\ntype User struct { Name string; Age int }\nfunc (u User) Greet() string { return fmt.Sprintf("Привет, я %s", u.Name) }\nfunc main() {\n    name := "MiMo"\n    fmt.Printf("Hello %s\\n", name)\n    nums := []int{1,2,3,4,5}\n    for i, n := range nums { fmt.Printf("[%d] = %d\\n", i, n) }\n    ch := make(chan string, 3)\n    for i := 0; i < 3; i++ {\n        go func(id int) { ch <- fmt.Sprintf("Goroutine %d", id) }(i)\n    }\n    for i := 0; i < 3; i++ { fmt.Println(<-ch) }\n    u := User{Name: "Иван", Age: 25}\n    fmt.Println(u.Greet())\n}'},
+cpp_basic:{t:'C++ — Умные указатели',l:'cpp',e:'unique_ptr, шаблоны:',c:'#include <iostream>\n#include <vector>\n#include <memory>\n#include <algorithm>\nusing namespace std;\nclass Animal {\nprotected: string name;\npublic:\n    Animal(const string& n) : name(n) {}\n    virtual ~Animal() = default;\n    virtual string speak() const { return "..."; }\n    void info() const { cout << name << ": " << speak() << endl; }\n};\nclass Dog : public Animal {\npublic:\n    Dog(const string& n) : Animal(n) {}\n    string speak() const override { return "Гав!"; }\n};\ntemplate <typename T>\nT maximum(T a, T b) { return (a > b) ? a : b; }\nint main() {\n    auto dog = make_unique<Dog>("Шарик");\n    dog->info();\n    vector<int> v = {5,2,8,1,9};\n    sort(v.begin(), v.end(), greater<int>());\n    for (int n : v) cout << n << " ";\n    cout << maximum(10, 20) << endl;\n    return 0;\n}'},
+java_basic:{t:'Java — Stream API',l:'java',e:'Record, Stream, Optional:',c:'import java.util.*;\nimport java.util.stream.*;\nrecord User(String name, int age) {\n    String greet() { return "Привет, я " + name; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(1,2,3,4,5,6,7,8,9,10);\n        List<Integer> evenSq = nums.stream().filter(n -> n % 2 == 0).map(n -> n * n).collect(Collectors.toList());\n        System.out.println(evenSq);\n        double avg = nums.stream().mapToInt(Integer::intValue).average().orElse(0);\n        User u = new User("Иван", 25);\n        System.out.println(u.greet());\n        Optional<String> name = Optional.of("MiMo");\n        System.out.println(name.orElse("Аноним"));\n    }\n}'}
+};
+
+// ═══════════ CODEX TEMPLATES ═══════════
+const CTPLS={
+snake:{lang:'html',name:'🐍 Змейка',desc:'Классическая игра Snake с рекордами, уровнями скорости и эффектами',cat:'game',lines:510,
+files:[{name:'snake.html',ext:'html',code:
+'<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<title>🐍 Змейка</title>\n<style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{background:#0a0a0f;font-family:\'Segoe UI\',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;color:#fff;overflow:hidden}\n.game-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}\n.header{display:flex;align-items:center;gap:24px}\n.score-box{text-align:center}\n.score-box .lbl{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px}\n.score-box .val{font-size:32px;font-weight:800;color:#FF6900}\n.high .val{color:#FFD700;font-size:20px}\n.level-box{text-align:center;padding:6px 16px;background:rgba(255,105,0,.1);border:1px solid rgba(255,105,0,.2);border-radius:8px}\n.level-box .lbl{font-size:10px;color:#888}.level-box .val{font-size:14px;font-weight:700;color:#FF6900}\ncanvas{border:2px solid #2a2a3a;border-radius:12px;box-shadow:0 0 40px rgba(255,105,0,.15);cursor:default}\n.controls{display:flex;gap:12px;align-items:center}\n.btn{padding:10px 24px;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}\n.btn:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(255,105,0,.3)}\n.btn.sec{background:#1a1a2e;border:1px solid #2a2a3a}\n.btn.sec:hover{border-color:#FF6900}\n.info{font-size:11px;color:#555}\n.mobile-pad{display:none;gap:4px;margin-top:8px}\n.mobile-pad button{width:50px;height:50px;background:#1a1a2e;border:1px solid #2a2a3a;border-radius:10px;color:#fff;font-size:20px;cursor:pointer}\n.mobile-pad button:active{background:rgba(255,105,0,.2);border-color:#FF6900}\n.pad-row{display:flex;gap:4px;justify-content:center}\n@media(max-width:500px){.mobile-pad{display:flex;flex-direction:column;align-items:center}canvas{width:320px!important;height:320px!important}}\n</style>\n</head>\n<body>\n<div class="game-wrap">\n<div class="header">\n<div class="score-box"><div class="lbl">Счёт</div><div class="val" id="score">0</div></div>\n<div class="level-box"><div class="lbl">Уровень</div><div class="val" id="level">1</div></div>\n<div class="score-box high"><div class="lbl">Рекорд</div><div class="val" id="highScore">0</div></div>\n</div>\n<canvas id="game" width="400" height="400"></canvas>\n<div class="controls">\n<button class="btn" id="startBtn" onclick="startGame()">▶ Старт</button>\n<button class="btn sec" onclick="togglePause()">⏸ Пауза</button>\n</div>\n<div class="info">Управление: ←↑↓→ или WASD • Пробел — пауза</div>\n<div class="mobile-pad">\n<div class="pad-row"><button onclick="setDir(0,-1)">↑</button></div>\n<div class="pad-row"><button onclick="setDir(-1,0)">←</button><button onclick="togglePause()">⏸</button><button onclick="setDir(1,0)">→</button></div>\n<div class="pad-row"><button onclick="setDir(0,1)">↓</button></div>\n</div>\n</div>\n<script>\nconst canvas = document.getElementById("game");\nconst ctx = canvas.getContext("2d");\nconst CELL = 20;\nconst COLS = canvas.width / CELL;\nconst ROWS = canvas.height / CELL;\nconst COLORS = {\n  bg: "#0d0d15", grid: "#151520",\n  head: "#FF6900", body1: "#FF4500", body2: "#E55D00",\n  food: "#FFD700", foodGlow: "rgba(255,215,0,.3)",\n  superFood: "#00c896", superGlow: "rgba(0,200,150,.3)",\n  wall: "#2a2a3a", text: "#fff"\n};\n\nlet snake, dir, nextDir, food, superFood, score, level;\nlet gameRunning = false, paused = false;\nlet gameLoop, particles = [];\nlet highScore = parseInt(localStorage.getItem("snakeHigh") || "0");\n\n// Инициализация\nfunction init() {\n  snake = [\n    {x: Math.floor(COLS/2), y: Math.floor(ROWS/2)},\n    {x: Math.floor(COLS/2)-1, y: Math.floor(ROWS/2)},\n    {x: Math.floor(COLS/2)-2, y: Math.floor(ROWS/2)}\n  ];\n  dir = {x:1, y:0}; nextDir = {x:1, y:0};\n  score = 0; level = 1;\n  food = spawnFood();\n  superFood = null;\n  particles = [];\n  updateUI();\n}\n\n// Спавн еды\nfunction spawnFood() {\n  let pos;\n  do {\n    pos = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)};\n  } while (snake.some(s => s.x===pos.x && s.y===pos.y));\n  return pos;\n}\n\n// Частицы\nfunction spawnParticles(x, y, color, count) {\n  for (let i=0; i<count; i++) {\n    particles.push({\n      x: x*CELL+CELL/2, y: y*CELL+CELL/2,\n      vx: (Math.random()-.5)*6, vy: (Math.random()-.5)*6,\n      life: 20+Math.random()*20, maxLife: 40,\n      color: color, size: Math.random()*3+1\n    });\n  }\n}\n\nfunction updateParticles() {\n  particles = particles.filter(p => {\n    p.x += p.vx; p.y += p.vy;\n    p.vx *= 0.95; p.vy *= 0.95;\n    p.life--;\n    return p.life > 0;\n  });\n}\n\nfunction drawParticles() {\n  particles.forEach(p => {\n    ctx.globalAlpha = p.life / p.maxLife;\n    ctx.fillStyle = p.color;\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);\n    ctx.fill();\n  });\n  ctx.globalAlpha = 1;\n}\n\n// Отрисовка\nfunction draw() {\n  ctx.fillStyle = COLORS.bg;\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n\n  // Сетка\n  ctx.strokeStyle = COLORS.grid;\n  ctx.lineWidth = 0.5;\n  for (let x=0; x<=COLS; x++) {\n    ctx.beginPath(); ctx.moveTo(x*CELL,0); ctx.lineTo(x*CELL,canvas.height); ctx.stroke();\n  }\n  for (let y=0; y<=ROWS; y++) {\n    ctx.beginPath(); ctx.moveTo(0,y*CELL); ctx.lineTo(canvas.width,y*CELL); ctx.stroke();\n  }\n\n  // Супер-еда (мерцание)\n  if (superFood) {\n    const pulse = Math.sin(Date.now()/200)*0.3+0.7;\n    ctx.fillStyle = COLORS.superGlow;\n    ctx.beginPath();\n    ctx.arc(superFood.x*CELL+CELL/2, superFood.y*CELL+CELL/2, CELL*0.8*pulse, 0, Math.PI*2);\n    ctx.fill();\n    ctx.fillStyle = COLORS.superFood;\n    ctx.beginPath();\n    ctx.arc(superFood.x*CELL+CELL/2, superFood.y*CELL+CELL/2, CELL*0.35, 0, Math.PI*2);\n    ctx.fill();\n  }\n\n  // Обычная еда (мерцание)\n  const fp = Math.sin(Date.now()/300)*0.15+0.85;\n  ctx.fillStyle = COLORS.foodGlow;\n  ctx.beginPath();\n  ctx.arc(food.x*CELL+CELL/2, food.y*CELL+CELL/2, CELL*0.6*fp, 0, Math.PI*2);\n  ctx.fill();\n  ctx.fillStyle = COLORS.food;\n  ctx.beginPath();\n  ctx.arc(food.x*CELL+CELL/2, food.y*CELL+CELL/2, CELL*0.3, 0, Math.PI*2);\n  ctx.fill();\n\n  // Змейка\n  snake.forEach((seg, i) => {\n    const pct = i / snake.length;\n    if (i===0) {\n      // Голова — светящаяся\n      ctx.fillStyle = COLORS.head;\n      ctx.shadowColor = COLORS.head;\n      ctx.shadowBlur = 15;\n      ctx.beginPath();\n      ctx.roundRect(seg.x*CELL+1, seg.y*CELL+1, CELL-2, CELL-2, 5);\n      ctx.fill();\n      ctx.shadowBlur = 0;\n      // Глаза\n      ctx.fillStyle = "#fff";\n      const ex = dir.x===1 ? 12 : dir.x===-1 ? 4 : 6;\n      const ey = dir.y===1 ? 12 : dir.y===-1 ? 4 : 6;\n      ctx.beginPath(); ctx.arc(seg.x*CELL+ex, seg.y*CELL+(dir.x!==0?6:ey), 2, 0, Math.PI*2); ctx.fill();\n      ctx.beginPath(); ctx.arc(seg.x*CELL+ex, seg.y*CELL+(dir.x!==0?14:ey), 2, 0, Math.PI*2); ctx.fill();\n    } else {\n      const g = Math.floor(255 - pct*100);\n      ctx.fillStyle = `rgb(${g}, ${Math.floor(69+pct*30)}, 0)`;\n      ctx.beginPath();\n      ctx.roundRect(seg.x*CELL+2, seg.y*CELL+2, CELL-4, CELL-4, 4);\n      ctx.fill();\n    }\n  });\n\n  drawParticles();\n\n  // Экран паузы\n  if (paused) {\n    ctx.fillStyle = "rgba(0,0,0,.6)";\n    ctx.fillRect(0, 0, canvas.width, canvas.height);\n    ctx.fillStyle = "#fff";\n    ctx.font = "bold 32px sans-serif";\n    ctx.textAlign = "center";\n    ctx.fillText("⏸ ПАУЗА", canvas.width/2, canvas.height/2);\n    ctx.font = "14px sans-serif";\n    ctx.fillStyle = "#888";\n    ctx.fillText("Пробел или кнопка для продолжения", canvas.width/2, canvas.height/2+30);\n    ctx.textAlign = "left";\n  }\n}\n\n// Обновление\nfunction update() {\n  if (paused) return;\n  dir = {...nextDir};\n  const head = {x: snake[0].x+dir.x, y: snake[0].y+dir.y};\n\n  // Столкновение со стеной\n  if (head.x<0 || head.x>=COLS || head.y<0 || head.y>=ROWS) { gameOver(); return; }\n  // Столкновение с собой\n  if (snake.some(s => s.x===head.x && s.y===head.y)) { gameOver(); return; }\n\n  snake.unshift(head);\n\n  // Обычная еда\n  if (head.x===food.x && head.y===food.y) {\n    score += 10;\n    spawnParticles(food.x, food.y, COLORS.food, 8);\n    food = spawnFood();\n    // Шанс супер-еды\n    if (!superFood && Math.random()<0.15 && score>30) superFood = spawnFood();\n  } else if (superFood && head.x===superFood.x && head.y===superFood.y) {\n    score += 50;\n    spawnParticles(superFood.x, superFood.y, COLORS.superFood, 15);\n    superFood = null;\n  } else {\n    const tail = snake.pop();\n    spawnParticles(tail.x, tail.y, "#331500", 2);\n  }\n\n  // Уровень\n  const newLevel = Math.floor(score/100)+1;\n  if (newLevel !== level) { level = newLevel; }\n\n  // Убираем супер-еду если змейка не ест долго\n  if (superFood && Math.random()<0.005) superFood = null;\n\n  updateUI();\n}\n\nfunction updateUI() {\n  document.getElementById("score").textContent = score;\n  document.getElementById("level").textContent = level;\n  if (score > highScore) {\n    highScore = score;\n    localStorage.setItem("snakeHigh", highScore);\n  }\n  document.getElementById("highScore").textContent = highScore;\n}\n\nfunction gameOver() {\n  gameRunning = false;\n  clearInterval(gameLoop);\n  // Частицы взрыва\n  snake.forEach(s => spawnParticles(s.x, s.y, "#ff4444", 3));\n  draw();\n  ctx.fillStyle = "rgba(0,0,0,.7)";\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n  ctx.fillStyle = "#ff4444";\n  ctx.font = "bold 36px sans-serif";\n  ctx.textAlign = "center";\n  ctx.fillText("GAME OVER", canvas.width/2, canvas.height/2-20);\n  ctx.fillStyle = "#fff";\n  ctx.font = "20px sans-serif";\n  ctx.fillText("Счёт: "+score+" | Рекорд: "+highScore, canvas.width/2, canvas.height/2+20);\n  ctx.fillStyle = "#888";\n  ctx.font = "14px sans-serif";\n  ctx.fillText("Нажмите Старт для новой игры", canvas.width/2, canvas.height/2+50);\n  ctx.textAlign = "left";\n  document.getElementById("startBtn").textContent = "🔄 Заново";\n}\n\nfunction startGame() {\n  init();\n  gameRunning = true; paused = false;\n  document.getElementById("startBtn").textContent = "▶ Старт";\n  clearInterval(gameLoop);\n  const speed = Math.max(60, 150 - (level-1)*10);\n  gameLoop = setInterval(() => { update(); draw(); updateParticles(); }, speed);\n  // Фрейм для частиц\n  function animFrame() {\n    if (!gameRunning && particles.length) { updateParticles(); draw(); }\n    if (gameRunning || particles.length) requestAnimationFrame(animFrame);\n  }\n  animFrame();\n}\n\nfunction togglePause() {\n  if (!gameRunning) return;\n  paused = !paused;\n  draw();\n}\n\nfunction setDir(x, y) {\n  if (dir.x===-x && dir.y===-y) return;\n  nextDir = {x, y};\n}\n\n// Управление клавиатурой\ndocument.addEventListener("keydown", e => {\n  switch(e.key) {\n    case "ArrowUp": case "w": case "W": setDir(0,-1); e.preventDefault(); break;\n    case "ArrowDown": case "s": case "S": setDir(0,1); e.preventDefault(); break;\n    case "ArrowLeft": case "a": case "A": setDir(-1,0); e.preventDefault(); break;\n    case "ArrowRight": case "d": case "D": setDir(1,0); e.preventDefault(); break;\n    case " ": togglePause(); e.preventDefault(); break;\n  }\n});\n\n// Свайпы для мобильных\nlet touchStart = null;\ncanvas.addEventListener("touchstart", e => {\n  touchStart = {x: e.touches[0].clientX, y: e.touches[0].clientY};\n});\ncanvas.addEventListener("touchend", e => {\n  if (!touchStart) return;\n  const dx = e.changedTouches[0].clientX - touchStart.x;\n  const dy = e.changedTouches[0].clientY - touchStart.y;\n  if (Math.abs(dx)>Math.abs(dy)) { setDir(dx>0?1:-1, 0); }\n  else { setDir(0, dy>0?1:-1); }\n  touchStart = null;\n});\n\ninit(); draw();\n<\/script>\n</body></html>'}],
+setup:'Откройте snake.html в браузере. Управление: стрелки/WASD, пробел — пауза. На мобильных — свайпы или кнопки.'},
+
+flappy:{lang:'html',name:'🐦 Flappy Bird',desc:'Птичка пролетает между трубами. Свайп/клик/пробел для прыжка.',cat:'game',lines:520,
+files:[{name:'flappy.html',ext:'html',code:
+'<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<title>🐦 Flappy Bird</title>\n<style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{background:#0a0a0f;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:#fff}\n.wrap{display:flex;flex-direction:column;align-items:center;gap:12px}\n.header{display:flex;gap:24px}\n.box{text-align:center}.box .l{font-size:10px;color:#666;text-transform:uppercase}.box .v{font-size:28px;font-weight:800;color:#FF6900}\n.box.hi .v{color:#FFD700;font-size:18px}\ncanvas{border-radius:12px;box-shadow:0 0 30px rgba(255,105,0,.12);cursor:pointer}\n.btn{padding:10px 24px;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}\n.btn:hover{transform:translateY(-2px)}\n.info{font-size:11px;color:#555}\n</style>\n</head>\n<body>\n<div class="wrap">\n<div class="header">\n<div class="box"><div class="l">Счёт</div><div class="v" id="score">0</div></div>\n<div class="box hi"><div class="l">Рекорд</div><div class="v" id="hi">0</div></div>\n</div>\n<canvas id="c" width="400" height="600"></canvas>\n<button class="btn" id="btn" onclick="start()">▶ Старт</button>\n<div class="info">Клик / Пробел / Пробел — прыжок</div>\n</div>\n<script>\nconst c=document.getElementById("c"),x=c.getContext("2d");\nconst W=c.width,H=c.height;\nlet bird,pipes,score,hi,running,dead,frame,particles=[];\nhi=parseInt(localStorage.getItem("flappyHi")||"0");\nconst GRAV=0.45,JUMP=-8.5,PIPE_W=60,GAP=150,PIPE_SPD=3,PIPE_DIST=200;\n\nfunction init(){\n  bird={y:H/2,vy:0,w:30,h:24,angle:0};\n  pipes=[];score=0;dead=false;frame=0;particles=[];\n  document.getElementById("score").textContent=score;\n  document.getElementById("hi").textContent=hi;\n}\n\nfunction addPipe(){\n  const topH=80+Math.random()*(H-GAP-160);\n  pipes.push({x:W,topH:topH,botY:topH+GAP,scored:false});\n}\n\nfunction jump(){\n  if(!running)return;\n  if(dead){start();return}\n  bird.vy=JUMP;\n  // Пыль\n  for(let i=0;i<5;i++)particles.push({x:bird.x+bird.w/2,y:bird.y+bird.h,vx:(Math.random()-.5)*3,vy:Math.random()*2,life:15,col:"rgba(255,105,0,.5)"});\n}\n\nfunction update(){\n  if(!running||dead)return;\n  frame++;\n  // Гравитация\n  bird.vy+=GRAV;\n  bird.y+=bird.vy;\n  bird.angle=Math.min(Math.max(bird.vy*3,-30),90);\n  // Трубы\n  if(frame===1||pipes.length&&pipes[pipes.length-1].x<W-PIPE_DIST)addPipe();\n  pipes.forEach(p=>{\n    p.x-=PIPE_SPD;\n    // Счёт\n    if(!p.scored&&p.x+PIPE_W<bird.x){p.scored=true;score++;document.getElementById("score").textContent=score}\n  });\n  pipes=pipes.filter(p=>p.x>-PIPE_W);\n  // Частицы\n  particles=particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;return p.life>0});\n  // Столкновение\n  const bx=bird.x,by=bird.y;\n  if(by<0||by+bird.h>H){die();return}\n  pipes.forEach(p=>{\n    if(bx+bird.w>p.x&&bx<p.x+PIPE_W){\n      if(by<p.topH||by+bird.h>p.botY)die();\n    }\n  });\n}\n\nfunction die(){\n  dead=true;running=false;\n  if(score>hi){hi=score;localStorage.setItem("flappyHi",hi)}\n  document.getElementById("hi").textContent=hi;\n  document.getElementById("btn").textContent="🔄 Заново";\n  for(let i=0;i<20;i++)particles.push({x:bird.x+bird.w/2,y:bird.y+bird.h/2,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:30,col:"rgba(255,68,68,.7)"});\n}\n\nfunction draw(){\n  // Фон — градиент неба\n  const bg=x.createLinearGradient(0,0,0,H);\n  bg.addColorStop(0,"#0f1628");bg.addColorStop(1,"#1a2540");\n  x.fillStyle=bg;x.fillRect(0,0,W,H);\n  // Звёзды\n  x.fillStyle="#fff";\n  for(let i=0;i<30;i++){const sx=(i*137+frame*0.1)%W,sy=(i*97)%H;x.globalAlpha=0.3+Math.sin(frame*0.02+i)*0.2;x.fillRect(sx,sy,1,1)}\n  x.globalAlpha=1;\n  // Трубы\n  pipes.forEach(p=>{\n    // Верхняя труба\n    const tg=x.createLinearGradient(p.x,0,p.x+PIPE_W,0);\n    tg.addColorStop(0,"#1a3a1a");tg.addColorStop(0.5,"#2d5a2d");tg.addColorStop(1,"#1a3a1a");\n    x.fillStyle=tg;x.fillRect(p.x,0,PIPE_W,p.topH);\n    x.fillStyle="#3d7a3d";x.fillRect(p.x-4,p.topH-20,PIPE_W+8,20);\n    // Нижняя труба\n    x.fillStyle=tg;x.fillRect(p.x,p.botY,PIPE_W,H-p.botY);\n    x.fillStyle="#3d7a3d";x.fillRect(p.x-4,p.botY,PIPE_W+8,20);\n  });\n  // Земля\n  x.fillStyle="#2a1a0a";x.fillRect(0,H-20,W,20);\n  x.fillStyle="#3a2a1a";x.fillRect(0,H-20,W,4);\n  // Птичка\n  x.save();\n  x.translate(bird.x+bird.w/2,bird.y+bird.h/2);\n  x.rotate(bird.angle*Math.PI/180);\n  // Тело\n  x.fillStyle="#FF6900";\n  x.beginPath();x.ellipse(0,0,bird.w/2,bird.h/2,0,0,Math.PI*2);x.fill();\n  // Крыло\n  x.fillStyle="#FF4500";\n  x.beginPath();x.ellipse(-2,2,10,6,Math.sin(frame*0.3)*0.3,0,Math.PI*2);x.fill();\n  // Глаз\n  x.fillStyle="#fff";x.beginPath();x.arc(8,-4,5,0,Math.PI*2);x.fill();\n  x.fillStyle="#000";x.beginPath();x.arc(9,-4,2.5,0,Math.PI*2);x.fill();\n  // Клюв\n  x.fillStyle="#FFD700";x.beginPath();x.moveTo(14,0);x.lineTo(22,3);x.lineTo(14,6);x.closePath();x.fill();\n  x.restore();\n  // Частицы\n  particles.forEach(p=>{x.globalAlpha=p.life/30;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,3,0,Math.PI*2);x.fill()});\n  x.globalAlpha=1;\n  // Экран смерти\n  if(dead){\n    x.fillStyle="rgba(0,0,0,.5)";x.fillRect(0,0,W,H);\n    x.fillStyle="#ff4444";x.font="bold 36px sans-serif";x.textAlign="center";x.fillText("GAME OVER",W/2,H/2-20);\n    x.fillStyle="#fff";x.font="18px sans-serif";x.fillText("Счёт: "+score,W/2,H/2+20);\n    x.fillStyle="#888";x.font="13px sans-serif";x.fillText("Клик — новая игра",W/2,H/2+50);x.textAlign="left";\n  }\n}\n\nfunction loop(){update();draw();if(running||particles.length)requestAnimationFrame(loop)}\n\nfunction start(){init();running=true;document.getElementById("btn").textContent="▶ Старт";loop()}\n\nc.addEventListener("click",jump);\ndocument.addEventListener("keydown",e=>{if(e.key===" "||e.key==="ArrowUp"){jump();e.preventDefault()}});\nc.addEventListener("touchstart",e=>{jump();e.preventDefault()});\n\ninit();draw();\n<\/script>\n</body></html>'}],
+setup:'Откройте flappy.html в браузере. Клик, пробел или свайп — прыжок.'},
+
+pong:{lang:'html',name:'🏓 Пинг-Понг',desc:'Классический пинг-понг: играй против ИИ или с другом.',cat:'game',lines:480,
+files:[{name:'pong.html',ext:'html',code:
+'<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<title>🏓 Пинг-Понг</title>\n<style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{background:#0a0a0f;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:#fff}\n.wrap{display:flex;flex-direction:column;align-items:center;gap:12px}\n.scores{display:flex;gap:40px;font-size:36px;font-weight:800}\n.scores .p1{color:#FF6900}.scores .p2{color:#64c8ff}\n.scores .sep{color:#333;font-size:24px}\ncanvas{border-radius:12px;box-shadow:0 0 30px rgba(255,105,0,.1)}\n.controls{display:flex;gap:10px}\n.btn{padding:8px 20px;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}\n.btn:hover{transform:translateY(-1px)}.btn.sec{background:#1a1a2e;border:1px solid #2a2a3a}.btn.sec:hover{border-color:#FF6900}\n.btn.active{background:rgba(255,105,0,.2);border-color:#FF6900}\n.info{font-size:11px;color:#555}\n</style>\n</head>\n<body>\n<div class="wrap">\n<div class="scores"><span class="p1" id="s1">0</span><span class="sep">:</span><span class="p2" id="s2">0</span></div>\n<canvas id="c" width="600" height="400"></canvas>\n<div class="controls">\n<button class="btn active" id="aiBtn" onclick="toggleAI()">🤖 ИИ</button>\n<button class="btn sec" onclick="resetGame()">🔄 Заново</button>\n</div>\n<div class="info">Игрок 1: W/S • Игрок 2: ↑/↓ • Пробел — пауза</div>\n</div>\n<script>\nconst c=document.getElementById("c"),x=c.getContext("2d");\nconst W=c.width,H=c.height;\nconst PAD_H=80,PAD_W=12,PAD_SPD=6;\nlet p1,p2,ball,s1,s2,ai=true,running=true,particles=[];\nconst WIN=7;\n\nfunction initPad(){\n  p1={x:20,y:H/2-PAD_H/2,w:PAD_W,h:PAD_H,vy:0};\n  p2={x:W-20-PAD_W,y:H/2-PAD_H/2,w:PAD_W,h:PAD_H,vy:0};\n}\nfunction initBall(){\n  const angle=(Math.random()-.5)*Math.PI/3;\n  const dir=Math.random()>.5?1:-1;\n  ball={x:W/2,y:H/2,vx:dir*5*Math.cos(angle),vy:5*Math.sin(angle),r:8,spd:5};\n}\n\nfunction resetGame(){s1=0;s2=0;initPad();initBall();particles=[];updateScores()}\nfunction updateScores(){document.getElementById("s1").textContent=s1;document.getElementById("s2").textContent=s2}\n\nfunction spawnParts(x,y,col,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:20,col})}\n\nfunction update(){\n  if(!running)return;\n  // Движение мяча\n  ball.x+=ball.vx;ball.y+=ball.vy;\n  // Отскок от стен\n  if(ball.y-ball.r<0||ball.y+ball.r>H){ball.vy*=-1;spawnParts(ball.x,ball.y,"#fff",3)}\n  // Ракетки\n  [p1,p2].forEach((p,i)=>{\n    if(ball.x-ball.r<p.x+p.w&&ball.x+ball.r>p.x&&ball.y+ball.r>p.y&&ball.y-ball.r<p.y+p.h){\n      const hit=(ball.y-(p.y+p.h/2))/(p.h/2);\n      const angle=hit*Math.PI/3;\n      ball.spd=Math.min(ball.spd+0.2,12);\n      ball.vx=(i===0?1:-1)*ball.spd*Math.cos(angle);\n      ball.vy=ball.spd*Math.sin(angle);\n      spawnParts(ball.x,ball.y,i===0?"#FF6900":"#64c8ff",8);\n    }\n  });\n  // Гол\n  if(ball.x<-20){s2++;initBall();updateScores();if(s2>=WIN)running=false}\n  if(ball.x>W+20){s1++;initBall();updateScores();if(s1>=WIN)running=false}\n  // ИИ\n  if(ai){\n    const target=ball.y-p2.h/2;\n    const aiSpd=4.5;\n    if(p2.y+5<target)p2.y+=aiSpd;\n    else if(p2.y-5>target)p2.y-=aiSpd;\n  }\n  // Частицы\n  particles=particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;return p.life>0});\n  // Движение ракеток (ручное)\n  p1.y+=p1.vy;p2.y+=p2.vy;\n  p1.y=Math.max(0,Math.min(H-p1.h,p1.y));\n  p2.y=Math.max(0,Math.min(H-p2.h,p2.y));\n}\n\nfunction draw(){\n  x.fillStyle="#0d0d15";x.fillRect(0,0,W,H);\n  // Центральная линия\n  x.setLineDash([10,10]);x.strokeStyle="#2a2a3a";x.lineWidth=2;\n  x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.setLineDash([]);\n  // Ракетки\n  x.shadowColor="#FF6900";x.shadowBlur=15;\n  x.fillStyle="#FF6900";\n  x.beginPath();x.roundRect(p1.x,p1.y,p1.w,p1.h,6);x.fill();\n  x.shadowColor="#64c8ff";\n  x.fillStyle="#64c8ff";\n  x.beginPath();x.roundRect(p2.x,p2.y,p2.w,p2.h,6);x.fill();\n  x.shadowBlur=0;\n  // Мяч\n  x.fillStyle="#fff";x.shadowColor="#fff";x.shadowBlur=10;\n  x.beginPath();x.arc(ball.x,ball.y,ball.r,0,Math.PI*2);x.fill();\n  x.shadowBlur=0;\n  // Частицы\n  particles.forEach(p=>{x.globalAlpha=p.life/20;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,2,0,Math.PI*2);x.fill()});\n  x.globalAlpha=1;\n  // Победа\n  if(s1>=WIN||s2>=WIN){\n    x.fillStyle="rgba(0,0,0,.6)";x.fillRect(0,0,W,H);\n    x.font="bold 36px sans-serif";x.textAlign="center";\n    x.fillStyle=s1>=WIN?"#FF6900":"#64c8ff";\n    x.fillText((s1>=WIN?"Игрок 1":"Игрок 2")+" победил!",W/2,H/2);\n    x.fillStyle="#888";x.font="14px sans-serif";\n    x.fillText("Нажмите Заново",W/2,H/2+35);x.textAlign="left";\n  }\n}\n\nfunction loop(){update();draw();requestAnimationFrame(loop)}\n\nfunction toggleAI(){ai=!ai;document.getElementById("aiBtn").classList.toggle("active",ai)}\n\nconst keys={};\ndocument.addEventListener("keydown",e=>{keys[e.key]=true;if(e.key===" "){running=!running;e.preventDefault()}});\ndocument.addEventListener("keyup",e=>{keys[e.key]=false});\nfunction handleKeys(){\n  p1.vy=0;p2.vy=0;\n  if(keys.w||keys.W)p1.vy=-PAD_SPD;\n  if(keys.s||keys.S)p1.vy=PAD_SPD;\n  if(!ai){\n    if(keys.ArrowUp)p2.vy=-PAD_SPD;\n    if(keys.ArrowDown)p2.vy=PAD_SPD;\n  }\n  requestAnimationFrame(handleKeys);\n}\n\nresetGame();loop();handleKeys();\n<\/script>\n</body></html>'}],
+setup:'Откройте pong.html. Игрок 1: W/S. Игрок 2: стрелки (если выключен ИИ). Кнопка ИИ переключает режим.'},
+
+memory:{lang:'html',name:'🃏 Memory',desc:'Найди пары! С таймером, счётчиком ходов и уровнями сложности.',cat:'game',lines:500,
+files:[{name:'memory.html',ext:'html',code:
+'<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<title>🃏 Memory Game</title>\n<style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{background:#0a0a0f;font-family:sans-serif;color:#fff;display:flex;justify-content:center;padding:20px;min-height:100vh}\n.wrap{max-width:600px;width:100%}\nh1{text-align:center;font-size:24px;margin-bottom:16px;color:#FF6900}\n.stats{display:flex;justify-content:center;gap:20px;margin-bottom:16px;font-size:13px;color:#888}\n.stats span{color:#FF6900;font-weight:700}\n.levels{display:flex;justify-content:center;gap:8px;margin-bottom:16px}\n.levels button{padding:6px 16px;background:#1a1a2e;border:1px solid #2a2a3a;border-radius:8px;color:#888;font-size:12px;cursor:pointer;transition:.15s}\n.levels button.active{background:rgba(255,105,0,.15);border-color:#FF6900;color:#FF6900;font-weight:700}\n.levels button:hover{border-color:#FF6900}\n.grid{display:grid;gap:8px;max-width:500px;margin:0 auto 16px}\n.card{aspect-ratio:1;background:#1a1a2e;border:2px solid #2a2a3a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;transition:all .3s;user-select:none;position:relative}\n.card:hover:not(.open):not(.matched){border-color:rgba(255,105,0,.3);transform:scale(1.03)}\n.card.open{background:rgba(255,105,0,.08);border-color:#FF6900;transform:rotateY(180deg)}\n.card.open .back{display:none}.card.open .front{display:flex}\n.card .back{display:flex;align-items:center;justify-content:center;font-size:24px;color:#333}\n.card .front{display:none;align-items:center;justify-content:center;animation:flipIn .3s}\n@keyframes flipIn{from{transform:scale(0)}to{transform:scale(1)}}\n.card.matched{background:rgba(0,200,150,.08);border-color:#00c896;opacity:.6;pointer-events:none}\n.card.wrong{animation:shake .4s;border-color:#ff4444}\n@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}\n.result{text-align:center;padding:30px;animation:fadeIn .5s}\n@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}\n.result h2{font-size:28px;color:#FF6900;margin-bottom:8px}\n.result p{color:#888;font-size:14px;margin-bottom:16px}\n.btn{padding:10px 24px;background:linear-gradient(135deg,#FF6900,#FF4500);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:14px;transition:.2s}\n.btn:hover{transform:translateY(-2px)}\n</style>\n</head>\n<body>\n<div class="wrap">\n<h1>🃏 Memory Game</h1>\n<div class="stats">\n<div>Ходы: <span id="moves">0</span></div>\n<div>Время: <span id="timer">0:00</span></div>\n<div>Найдено: <span id="found">0</span>/<span id="total">0</span></div>\n</div>\n<div class="levels">\n<button onclick="setLevel(4,this)">Лёгкий (4×4)</button>\n<button class="active" onclick="setLevel(6,this)">Средний (6×6)</button>\n<button onclick="setLevel(8,this)">Сложный (8×8)</button>\n</div>\n<div class="grid" id="grid"></div>\n<div style="text-align:center"><button class="btn" onclick="startGame()">🔄 Новая игра</button></div>\n</div>\n<script>\nconst EMOJIS=["🍎","🍊","🍋","🍇","🍉","🍓","🍒","🥝","🍑","🥭","🍍","🥥","🍌","🫐","🍈","🥕","🌽","🥦","🍄","🥜","🥐","🍕","🍔","🌮","🍣","🍜","🍩","🍪","🎂","🍫","🍿","🥤","☕","🍺","🍷","🥂","🧋","🍵","🥤","🧃","🧉","🍶","🫗","🍼"];\n\nlet gridSize=6,grid=[],flipped=[],matched=[],moves=0,timerSec=0,timerInt=null,gameStarted=false,locked=false;\n\nfunction shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}\n\nfunction setLevel(size,btn){\n  document.querySelectorAll(".levels button").forEach(b=>b.classList.remove("active"));\n  btn.classList.add("active");\n  gridSize=size;startGame();\n}\n\nfunction startGame(){\n  clearInterval(timerInt);timerSec=0;moves=0;matched=[];flipped=[];locked=false;gameStarted=false;\n  document.getElementById("moves").textContent="0";\n  document.getElementById("timer").textContent="0:00";\n  const pairs=gridSize*gridSize/2;\n  const emojis=shuffle([...EMOJIS]).slice(0,pairs);\n  grid=shuffle([...emojis,...emojis]);\n  document.getElementById("total").textContent=pairs;\n  document.getElementById("found").textContent="0";\n  render();\n}\n\nfunction render(){\n  const g=document.getElementById("grid");\n  g.style.gridTemplateColumns=`repeat(${gridSize},1fr)`;\n  g.innerHTML=grid.map((emoji,i)=>{\n    const isOpen=flipped.includes(i)||matched.includes(i);\n    const isMatched=matched.includes(i);\n    return `<div class="card${isOpen?" open":""}${isMatched?" matched":""}" onclick="flip(${i})"><span class="back">?</span><span class="front">${emoji}</span></div>`;\n  }).join("");\n}\n\nfunction flip(i){\n  if(locked||flipped.includes(i)||matched.includes(i))return;\n  if(!gameStarted){gameStarted=true;timerInt=setInterval(()=>{timerSec++;const m=Math.floor(timerSec/60);const s=timerSec%60;document.getElementById("timer").textContent=m+":"+(s<10?"0":"")+s},1000)}\n  flipped.push(i);render();\n  if(flipped.length===2){\n    moves++;document.getElementById("moves").textContent=moves;\n    locked=true;\n    if(grid[flipped[0]]===grid[flipped[1]]){\n      matched.push(...flipped);\n      document.getElementById("found").textContent=matched.length/2;\n      flipped=[];locked=false;render();\n      if(matched.length===grid.length)gameWin();\n    } else {\n      const cards=document.querySelectorAll(".card");\n      cards[flipped[0]].classList.add("wrong");\n      cards[flipped[1]].classList.add("wrong");\n      setTimeout(()=>{flipped=[];locked=false;render()},800);\n    }\n  }\n}\n\nfunction gameWin(){\n  clearInterval(timerInt);\n  const m=Math.floor(timerSec/60);const s=timerSec%60;\n  const g=document.getElementById("grid");\n  g.innerHTML=`<div class="result" style="grid-column:1/-1"><h2>🎉 Победа!</h2><p>Ходы: ${moves} | Время: ${m}:${s<10?"0":""}${s}</p><button class="btn" onclick="startGame()">🔄 Играть снова</button></div>`;\n}\n\nstartGame();\n<\/script>\n</body></html>'}],
+setup:'Откройте memory.html. Выберите сложность и найдите все пары!'},
+// ... (ещё шаблоны будут в полной версии — здесь сокращено для экономии места)
+};
+
+// ═══════════ STATE ═══════════
+let curMd='mimo-v2-lite',curTier='free',donAmt=500,totalDon=12750,totalDrns=43;
+let msgs=[],isTyping=false,ddOpen=false,selTier='pro';
+let stopFlag=false,stopUsed=0,stopMax=0;
+const FL_MAP={free:15,pro:25,go:30,plus:38,og:999999};
+let used=0,rstT=null;
+function getRst(){const n=new Date(),r=new Date(n);r.setHours(Math.ceil((n.getHours()+1)/3)*3,0,0,0);return r}
+function getLim(){return FL_MAP[curTier]||15}
+function canSnd(){if(curTier==='og')return true;if(!rstT||new Date()>rstT){used=0;rstT=getRst()}return used<getLim()}
+function canAccess(md){return TO.indexOf(curTier)>=TO.indexOf(MD[md].t)}
+function canStop(){if(!TIERS[curTier].stop)return false;if(curTier==='og')return true;return stopUsed<stopMax}
+function updLim(){
+  const l=getLim(),p=Math.min(100,(used/l)*100),r=Math.max(0,l-used);
+  document.getElementById('lt').textContent=curTier==='og'?`${used}/∞`:`${used}/${l}`;
+  document.getElementById('lp').textContent=Math.round(p)+'%';
+  const f=document.getElementById('lf');f.style.width=p+'%';f.className='lbar-f '+(p<60?'ok':p<90?'wn':'fl');
+  document.getElementById('lr').textContent=curTier==='og'?'⭐ Безлимит':'Сброс: '+fmtRst();
+  const w=document.getElementById('lw');
+  if(curTier!=='og'&&r<=0){w.style.display='block';w.textContent='⚠️ Лимит исчерпан. '+fmtRst()}
+  else if(curTier!=='og'&&r<=3){w.style.display='block';w.textContent='⚠️ Осталось '+r+' сообщений'}
+  else w.style.display='none';
+}
+function fmtRst(){if(!rstT)return'';const d=rstT-new Date();if(d<=0)return'Сброшен';const m=Math.floor(d/60000);return`${Math.floor(m/60)}ч ${m%60}мин`}
+function updTierUI(){
+  document.getElementById('sbTierBadge').textContent=TLAB[curTier];
+  document.getElementById('sbTierBadge').className='tier-badge '+TBAD[curTier];
+  if(curTier==='free'){document.getElementById('sbBtn').classList.remove('dn');document.getElementById('stxt').textContent='Подписка';document.getElementById('sdesc').textContent='Больше возможностей'}
+  else{document.getElementById('sbBtn').classList.add('dn');document.getElementById('stxt').textContent='⭐ '+TLAB[curTier]+' активен';document.getElementById('sdesc').textContent=TIERS[curTier].lim>=999999?'Безлимит':TIERS[curTier].lim+' сообщений/3ч'}
+  document.getElementById('codexBtn').style.opacity=curTier==='og'?'1':'.35';
+  stopMax=curTier==='go'?5:curTier==='plus'?10:999;stopUsed=0;
+}
+
+// ═══════════ INIT ═══════════
+function init(){
+  rstT=getRst();buildDD();buildGrid();buildTiers();buildCdxTpls();updUI();updTierUI();updLim();updDU();
+  setInterval(updLim,30000);
+  document.addEventListener('click',e=>{if(!e.target.closest('.msw'))closeDD()});
+}
+document.addEventListener('DOMContentLoaded',init);
+
+// ═══════════ DROPDOWN ═══════════
+function buildDD(){
+  const l=document.getElementById('ddl');let h='';
+  const groups={free:[],go:[],plus:[],og:[]};
+  Object.entries(MD).forEach(([id,m])=>{if(groups[m.t])groups[m.t].push([id,m])});
+  const labels={free:'Бесплатные',go:'Go ₽500/мес',plus:'Plus ₽1,000/мес',og:'OG ₽2,675/мес'};
+  Object.entries(groups).forEach(([tier,models])=>{
+    if(!models.length)return;
+    h+=`<div class="nt" style="padding:3px 7px;font-size:7px">${labels[tier]}</div>`;
+    models.forEach(([id,m])=>{
+      const lk=!canAccess(id)?' lk':'';
+      const lock=!canAccess(id)?'<div class="dlk" onclick="event.stopPropagation();openSub()">🔒</div>':(id===curMd?'<div class="dck">✓</div>':'');
+      h+=`<div class="ddi${id===curMd?' act':''}${lk}" data-dd="${id}" onclick="pickMd('${id}')"><div class="ddc" style="${m.c||'background:var(--gr)'}">${id.includes('7b')?'7B':id.includes('codex')?'⚡':'M'}</div><div class="ddn"><div class="ddm">${m.n}</div><div class="ddp">${m.d}</div></div>${lock}</div>`;
+    });
+    h+='<div class="dvd"></div>';
+  });
+  h+='<div class="dds"><button class="ddsb" onclick="openSub()">⭐ Upgrade</button></div>';
+  l.innerHTML=h;
+}
+function togDD(){ddOpen=!ddOpen;document.getElementById('mdd').classList.toggle('show',ddOpen);document.getElementById('mst').classList.toggle('open',ddOpen);if(ddOpen)buildDD()}
+function closeDD(){ddOpen=false;document.getElementById('mdd').classList.remove('show');document.getElementById('mst').classList.remove('open')}
+
+// ═══════════ GRID ═══════════
+function buildGrid(){
+  const g=document.getElementById('mgrid');let h='';
+  Object.entries(MD).forEach(([id,m])=>{
+    h+=`<div class="mc${!canAccess(id)?' lk':''}" onclick="pickMd('${id}')"><div class="mch"><div class="mci" style="${m.c||'background:var(--gr)'}">${id.includes('7b')?'7B':id.includes('codex')?'⚡':'M'}</div><div><div class="mct">${m.n}</div><div class="mcb"><span class="mcb2 ${TBAD[m.t]}">${TLAB[m.t]}</span></div></div></div><div class="mcd">${m.d}</div><div class="mcf"><div class="mcs3"><div class="mcsd"></div>Онлайн</div><button class="mca">${!canAccess(id)?'Upgrade →':'Выбрать'}</button></div></div>`;
+  });g.innerHTML=h;
+}
+
+function pickMd(id){
+  if(!MD[id])return;
+  if(id.startsWith('codex')){if(!canAccess(id)){openSub();return}goPg('codex');closeDD();return}
+  if(!canAccess(id)){openSub();closeDD();return}
+  curMd=id;updUI();closeDD();goPg('chat');
+}
+function updUI(){
+  const m=MD[curMd];if(!m)return;
+  document.getElementById('mtn').textContent=m.n;
+  document.getElementById('mtd').textContent=m.sd;
+  const ti=document.getElementById('mti');ti.textContent=curMd.includes('7b')?'7B':'M';
+  ti.style.cssText=(m.c||'background:var(--gr)')+';border-radius:7px;font-size:11px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0';
+  document.querySelectorAll('[data-md]').forEach(el=>el.classList.toggle('act',el.dataset.md===curMd));
+}
+
+function goPg(p){
+  document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('act',el.dataset.pg===p));
+  document.getElementById('cp').classList.toggle('hid',p!=='chat');
+  document.getElementById('cdxPg').classList.toggle('hid',p!=='codex');
+  document.getElementById('mpg').classList.toggle('show',p==='models');
+  document.getElementById('codexBtn').classList.toggle('active',p==='codex');
+  if(p==='codex'&&curTier!=='og'){openSub();goPg('chat')}
+}
+
+// ═══════════ CHAT ═══════════
+function onK(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();snd()}}
+function onI(){const i=document.getElementById('inp');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,120)+'px';document.getElementById('snBtn').classList.toggle('off',!i.value.trim())}
+let typingTimer=null;
+function snd(){
+  const inp=document.getElementById('inp'),text=inp.value.trim();
+  if(!text||isTyping)return;
+  if(!canSnd()){updLim();return}
+  if(curTier!=='og'){used++;if(!rstT||new Date()>rstT)rstT=getRst()}updLim();
+  document.getElementById('wc').classList.add('hid');
+  document.getElementById('msgs').style.display='block';
+  addMsg('u',text);inp.value='';inp.style.height='auto';document.getElementById('snBtn').classList.add('off');
+  isTyping=true;stopFlag=false;
+  const tEl=typing();
+  const snBtn=document.getElementById('snBtn');
+  if(TIERS[curTier].stop)snBtn.outerHTML='<button class="stop" id="snBtn" onclick="stopGen()">⏹</button>';
+  typingTimer=setTimeout(()=>{
+    if(!stopFlag){tEl.remove();addMsg('b',getReply(text))}
+    else{tEl.remove();addMsg('b','[Генерация остановлена]')}
+    finishTyping();
+  },800+Math.random()*1000);
+}
+function stopGen(){
+  if(!isTyping||stopFlag||!canStop())return;
+  stopFlag=true;stopUsed++;
+  if(typingTimer)clearTimeout(typingTimer);
+  const tEl=document.getElementById('typEl');if(tEl)tEl.remove();
+  addMsg('b','[Генерация остановлена ('+stopUsed+'/'+(curTier==='og'?'∞':stopMax)+')]');
+  finishTyping();
+}
+function finishTyping(){
+  isTyping=false;typingTimer=null;
+  const btn=document.getElementById('snBtn');
+  if(btn&&btn.classList.contains('stop'))btn.outerHTML='<button class="sn off" id="snBtn" onclick="snd()">➤</button>';
+}
+function qMsg(t){document.getElementById('inp').value=t;document.getElementById('snBtn').classList.remove('off');snd()}
+function getReply(text){
+  const t=text.toLowerCase().replace(/ё/g,'е');
+  if(/^(привет|здравств|hello|hi|ку|хай|добр)/.test(t))return 'Привет! 👋 Я **'+MD[curMd].n+'**\n\n'+RSP.models+'\n\nЧем могу помочь?';
+  if(t.includes('модел')||t.includes('mimo')&&(t.includes('расскаж')||t.includes('каки')))return RSP.models;
+  if(t.includes('moe')||t.includes('dense'))return RSP.moe;
+  if(t.includes('рассказ')||t.includes('творческ')||t.includes('будущ'))return RSP.creative;
+  // GAMES - direct code generation
+  if(t.includes('змейк')||t.includes('snake'))return fmtGame('snake');
+  if(t.includes('пинг')||t.includes('pong')||t.includes('теннис'))return fmtGame('pong');
+  if(t.includes('flappy')||t.includes('птичк')||t.includes('птица'))return fmtGame('flappy');
+  if(t.includes('memory')||t.includes('пар')||t.includes('memori'))return fmtGame('memory');
+  if(t.includes('игр')||t.includes('game'))return '🎮 Какую игру сделать?\n\n- **Змейка** — `Сделай змейку`\n- **Пинг-понг** — `Сделай пинг-понг`\n- **Flappy Bird** — `Сделай птичку`\n- **Memory** — `Сделай memory`\n\nТакже доступно в **⚡ Codex** (OG) с генератором: выберите Game Codex и опишите любую игру!';
+  // CODE
+  if(t.includes('html')||(t.includes('кнопк')&&(t.includes('код')||t.includes('напиш'))))return fmtC('html_btn');
+  if(t.includes('форм')&&(t.includes('вход')||t.includes('логин')))return fmtC('html_form');
+  if(t.includes('canvas')||t.includes('частиц'))return fmtC('html_canvas'||'html_btn');
+  if(t.includes('css')||t.includes('flex')){if(t.includes('grid'))return fmtC('css_grid');if(t.includes('аним'))return fmtC('css_anim');return fmtC('css_flex')}
+  if(t.includes('python')||t.includes('питон')){if(t.includes('сортир'))return fmtC('py_sort');if(t.includes('json'))return fmtC('py_json');if(t.includes('запрос')||t.includes('api'))return fmtC('py_requests');if(t.includes('класс')||t.includes('ооп'))return fmtC('py_class');return fmtC('py_sort')}
+  if(t.includes('javascript')||t==='js'||t.includes(' js ')){if(t.includes('dom'))return fmtC('js_dom');return fmtC('js_fetch')}
+  if(t.includes('typescript')||t.includes('react')){if(t.includes('типы'))return fmtC('ts_types');return fmtC('react_ts')}
+  if(t.includes('rust'))return fmtC('rust_basic');
+  if(t.includes('sql')||t.includes('база данных'))return fmtC('sql_basic');
+  if(t==='go'||t.includes(' go ')||t.includes('golang'))return fmtC('go_basic');
+  if(t.includes('c++')||t.includes('cpp'))return fmtC('cpp_basic');
+  if(t.includes('java')&&!t.includes('javascript'))return fmtC('java_basic');
+  if(t.includes('код')||t.includes('напиш'))return 'Я пишу код на: Python, JS, TS, React, HTML, CSS, Rust, Go, C++, Java, SQL.\n\nДля полных приложений и игр — **⚡ Codex** (OG).\n\nПример: `Напиши Python сортировку` или `Сделай игру змейка`';
+  return 'Как **'+MD[curMd].n+'**, помогу! Попробуйте:\n- 🎮 Игры (змейка, пинг-понг, птичка)\n- 💻 Код (Python, JS, HTML...)\n- 📖 Объяснения';
+}
+function fmtGame(key){
+  const tpl=CTPLS[key];if(!tpl)return'Игра не найдена';
+  const f=tpl.files[0];
+  return '🎮 **'+tpl.name+'** — '+tpl.desc+'\n\n'+tpl.setup+'\n\n<pre><div class="pch"><span>'+f.ext.toUpperCase()+' ('+tpl.lines+' строк)</span><button onclick="copyCd(this)">📋 Копировать</button></div><code>'+esc(f.code)+'</code></pre>';
+}
+function fmtC(k){const d=CODES[k];if(!d)return'';return'**'+d.t+'**\n\n'+d.e+'\n\n<pre><div class="pch"><span>'+d.l.toUpperCase()+'</span><button onclick="copyCd(this)">📋 Копировать</button></div><code>'+esc(d.c)+'</code></pre>'}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function copyCd(b){navigator.clipboard.writeText(b.closest('pre').querySelector('code').textContent).catch(()=>{});b.textContent='✅';setTimeout(()=>b.textContent='📋',1200)}
+function addMsg(role,text){
+  const ct=document.getElementById('msgs'),m=MD[curMd],d=document.createElement('div');
+  d.className='mg '+(role==='u'?'u':'b');
+  let f=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`(.*?)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+  d.innerHTML='<div class="ma" style="'+(role==='b'?(m.c||'background:var(--gr)'):'background:linear-gradient(135deg,#4a4a6a,#3a3a5a)')+'">'+(role==='u'?'👤':(curMd.includes('7b')?'7B':'M'))+'</div><div class="mb"><div class="mn2">'+(role==='u'?'Вы':m.n)+'</div><div class="mx">'+f+'</div>'+(role==='b'?'<div class="macts"><button class="mact" onclick="copyM(this)">📋</button><button class="mact" onclick="this.textContent=\'❤️\'">👍</button></div>':'')+'</div>';
+  ct.appendChild(d);msgs.push({role,text});setTimeout(()=>{document.getElementById('ca').scrollTop=99999},20);
+}
+function typing(){const ct=document.getElementById('msgs'),m=MD[curMd],d=document.createElement('div');d.className='mg b';d.id='typEl';d.innerHTML='<div class="ma" style="'+(m.c||'background:var(--gr)')+'">'+(curMd.includes('7b')?'7B':'M')+'</div><div class="mb"><div class="mn2">'+m.n+'</div><div class="tp2"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';ct.appendChild(d);setTimeout(()=>{document.getElementById('ca').scrollTop=99999},20);return d}
+function copyM(b){navigator.clipboard.writeText(b.closest('.mb').querySelector('.mx').textContent).catch(()=>{});b.textContent='✅';setTimeout(()=>b.textContent='📋',1200)}
+function newChat(){msgs=[];document.getElementById('msgs').innerHTML='';document.getElementById('msgs').style.display='none';document.getElementById('wc').classList.remove('hid')}
+function clrChat(){if(!msgs.length)return;if(confirm('Очистить?'))newChat()}
+function expChat(){if(!msgs.length)return alert('Нет сообщений');let md='# MiMo Chat\nModel: '+MD[curMd].n+'\n\n';msgs.forEach(m=>{md+='## '+(m.role==='u'?'User':'MiMo')+'\n'+m.text+'\n\n---\n\n'});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='mimo-'+Date.now()+'.md';a.click()}
+
+// ═══════════ CODEX ═══════════
+function buildCdxTpls(){
+  const el=document.getElementById('cdxTpls');
+  el.innerHTML=Object.entries(CTPLS).map(([k,t])=>`<div class="cdx-tpl" onclick="useCdxTpl('${k}')"><div class="ti">${t.name.split(' ')[0]}</div><div class="tt">${t.name.split(' ').slice(1).join(' ')||t.name}</div><div class="td">${t.desc.substring(0,50)}... • ${t.lines} строк</div></div>`).join('');
+}
+let cdxGen=false;
+function useCdxTpl(key){
+  const tpl=CTPLS[key];if(!tpl)return;
+  document.getElementById('cdxLang').value=tpl.lang;
+  document.getElementById('cdxDesc').value=tpl.desc;
+  if(tpl.cat==='game')document.getElementById('cdxModel').value='codex-game';
+  else if(tpl.cat==='web')document.getElementById('cdxModel').value='codex-web';
+  else if(tpl.cat==='api')document.getElementById('cdxModel').value='codex-api';
+  genCdx();
+}
+function genCdx(){
+  if(cdxGen)return;
+  if(curTier!=='og'){openSub();return}
+  const desc=document.getElementById('cdxDesc').value.trim();
+  if(!desc)return alert('Опишите что сгенерировать');
+  const model=document.getElementById('cdxModel').value;
+  cdxGen=true;
+  document.getElementById('cdxGenBtn').disabled=true;
+  document.getElementById('cdxGenBtn').textContent='⏳ Генерация...';
+  document.getElementById('cdxWelcome').style.display='none';
+  const out=document.getElementById('cdxOut');
+  out.innerHTML='<div style="text-align:center;padding:40px"><div class="tp2" style="justify-content:center"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div style="margin-top:12px;font-size:12px;color:var(--t2)">'+MD[model].n+' генерирует код...</div></div>';
+  setTimeout(()=>{
+    const d=desc.toLowerCase();
+    let key='snake';
+    if(d.includes('пинг')||d.includes('pong')||d.includes('теннис'))key='pong';
+    else if(d.includes('flappy')||d.includes('птич'))key='flappy';
+    else if(d.includes('memory')||d.includes('пар'))key='memory';
+    else if(d.includes('змейк')||d.includes('snake'))key='snake';
+    else{const keys=Object.keys(CTPLS);key=keys[Math.floor(Math.random()*keys.length)]}
+    const tpl=CTPLS[key];
+    renderCdxResult(tpl,model);
+    cdxGen=false;document.getElementById('cdxGenBtn').disabled=false;document.getElementById('cdxGenBtn').textContent='⚡ Сгенерировать';
+  },1500+Math.random()*1000);
+}
+function renderCdxResult(tpl,model){
+  const out=document.getElementById('cdxOut');
+  const isPro=model==='codex-pro';
+  const totalLines=tpl.files.reduce((s,f)=>s+f.code.split('\n').length,0);
+  let h='<div class="cdx-result"><div class="cx-header"><div class="cx-title">⚡ '+tpl.name+(isPro?' (Pro Codex)':' (Codex)')+'</div><div class="cx-info">'+tpl.desc+' • '+totalLines+' строк • '+tpl.files.length+' файл(ов)</div></div><div class="cx-files">';
+  tpl.files.forEach(f=>{
+    h+='<div class="cx-file"><div class="cx-fname"><span class="ext">.'+f.ext+'</span>'+f.name+' <span style="color:var(--t3);font-size:9px">('+f.code.split('\n').length+' строк)</span></div><pre><div class="pch"><span>'+f.ext.toUpperCase()+'</span><button onclick="copyCd(this)">📋 Копировать</button></div><code>'+esc(f.code)+'</code></pre></div>';
+  });
+  h+='</div><div class="cx-setup"><h4>🚀 Инструкция по запуску</h4><p>'+tpl.setup.replace(/\n/g,'<br>')+'</p></div></div>';
+  out.innerHTML=h;
+}
+
+// ═══════════ SUBSCRIBE ═══════════
+function buildTiers(){
+  const el=document.getElementById('tiers');let h='';
+  TO.forEach(k=>{const t=TIERS[k];if(k==='free')return;
+    const isCur=curTier===k;const sel=selTier===k?' sel':'';const cur=isCur?' cur':'';
+    const feats={pro:['25 сообщений / 3ч','Доступ к MiMo-v2'],go:['30 сообщений / 3ч','MiMo-v2 + остановка (5 раз)'],plus:['38 сообщений / 3ч','Все модели + остановка (10 раз)'],og:['∞ сообщений','Все модели + Codex','⚡ Генератор кода 500-1000+ строк']};
+    h+='<div class="tier'+sel+cur+'" onclick="selTierFn(\''+k+'\')"><div class="th"><div class="tn">'+t.n+'</div><div class="tpx">₽'+t.price.toLocaleString()+'<span style="font-size:10px;color:var(--t3)">/мес</span></div></div><ul class="tf">'+(feats[k]||[]).map(f=>'<li>'+f+'</li>').join('')+'</ul></div>';
+  });el.innerHTML=h;
+  document.getElementById('subBtn').textContent=curTier===selTier?'Уже активен':'Оформить '+TIERS[selTier].n+' — ₽'+TIERS[selTier].price.toLocaleString();
+  document.getElementById('subBtn').disabled=curTier===selTier;
+}
+function selTierFn(k){selTier=k;buildTiers()}
+function openSub(){buildTiers();document.getElementById('sf').style.display='';document.getElementById('sok').style.display='none';document.getElementById('sov').classList.add('show')}
+function closeSub(){document.getElementById('sov').classList.remove('show')}
+function buySub(){
+  if(curTier===selTier)return;
+  const b=document.getElementById('subBtn');b.textContent='⏳...';b.disabled=true;
+  setTimeout(()=>{
+    curTier=selTier;
+    document.getElementById('sf').style.display='none';
+    document.getElementById('sok').style.display='';
+    document.getElementById('sokTitle').textContent=TIERS[curTier].n+' активирован!';
+    document.getElementById('sokMsg').textContent='Добро пожаловать в '+TIERS[curTier].n+'!';
+    document.getElementById('sokStats').innerHTML=''+(TIERS[curTier].lim>=999999?'∞ сообщений':TIERS[curTier].lim+' сообщений/3ч')+'•'+Object.values(MD).filter(m=>canAccess(m)?'':'').length+' моделей'+(TIERS[curTier].codex?'•Codex ⚡':'').split('•').map(f=>'<div class="ss3"><div class="ssv" style="font-size:12px">'+f+'</div></div>').join('');
+    b.textContent='Оформить';b.disabled=false;
+    updUI();updTierUI();buildDD();buildGrid();updLim();confetti();
+  },1500);
+}
+
+// ═══════════ DONATE ═══════════
+function openDon(){document.getElementById('df').style.display='';document.getElementById('dok').style.display='none';document.getElementById('dov').classList.add('show');updDU()}
+function closeDon(){document.getElementById('dov').classList.remove('show')}
+function pickAm(a,el){donAmt=a;document.querySelectorAll('.dam').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');document.getElementById('dBtn').textContent='Задонатить ₽'+a.toLocaleString()}
+function updDU(){document.getElementById('mpD').textContent='₽'+totalDon.toLocaleString();document.getElementById('mpR').textContent=totalDrns}
+function buyDon(){const b=document.getElementById('dBtn');b.textContent='⏳';b.disabled=true;setTimeout(()=>{totalDon+=donAmt;totalDrns++;document.getElementById('df').style.display='none';document.getElementById('dok').style.display='';document.getElementById('dMsg').textContent='Вы задонатили ₽'+donAmt.toLocaleString()+'!';document.getElementById('dA').textContent='₽'+donAmt.toLocaleString();document.getElementById('dR').textContent='#'+totalDrns;document.getElementById('dT').textContent='₽'+totalDon.toLocaleString();b.textContent='Задонатить ₽500';b.disabled=false;updDU();confetti()},1200)}
+function confetti(){const b=document.getElementById('cfb'),cl=['#FF6900','#FF4500','#FFB347','#00c896','#8264ff','#FFD700'];for(let i=0;i<50;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=cl[Math.floor(Math.random()*cl.length)];c.style.animationDelay=Math.random()*2+'s';c.style.animationDuration=(2+Math.random()*2)+'s';c.style.width=(5+Math.random()*8)+'px';c.style.height=(5+Math.random()*8)+'px';b.appendChild(c)}setTimeout(()=>b.innerHTML='',5000)}
+const RSP={models:'**Семейство MiMo от Xiaomi:**\n\n🔥 **MiMo-v2-pro** — 1T параметров, 1M контекст\n⚡ **MiMo-v2** — 200B MoE, 128K контекст\n🪶 **MiMo-v2-lite** — 8B MoE, бесплатно\n⚡ **MiMo-v2-flash** — 4B, 200 tok/s\n🧩 **MiMo-v2-R1** — 256B, reasoning AIME 92%\n👁️ **MiMo-VL** — 72B, vision-language\n📐 **MiMo 7B** — open-source Apache 2.0\n\n⚡ **Codex** — 5 моделей для генерации кода (500-1000+ строк)',moe:'**Dense** — все параметры активны каждый раз (GPT-3, LLaMA).\n**MoE** — router выбирает 2-8 экспертов на токен. При том же compute — в разы больше параметров.\n\n| | Dense | MoE |\n|---|---|---|\n| Активные | Все | 10-20% |\n| Скорость | O(n) | O(k) |',creative:'# «Последний рассвет эпохи одиночества»\n\nГод 2147. Ли Вэй стоял на крыше 400-го этажа.\n\n— Вероятность хорошего дня: 99.7%, — произнёс MiMo v27-pro.\n\n— Когда Xiaomi выпустил тебя в 2024, никто не думал, что ты станешь другом человечества.\n\nСолнце поднималось. Новый день. Новая глава.'};
+document.getElementById('sov').addEventListener('click',function(e){if(e.target===this)closeSub()});
+document.getElementById('dov').addEventListener('click',function(e){if(e.target===this)closeDon()});
+</script>
+</body>
+</html>
